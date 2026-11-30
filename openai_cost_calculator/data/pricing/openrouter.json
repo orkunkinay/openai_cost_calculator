@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "openrouter",
   "currency": "USD",
-  "verified_at": "2026-11-23",
+  "verified_at": "2026-11-30",
   "sources": [
     {
       "id": "openrouter-models-api",
@@ -1483,9 +1483,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.0434",
+            "input": "0.0456",
             "cached_input": "0.035",
-            "output": "0.3"
+            "output": "0.27"
           }
         }
       ]
@@ -3038,9 +3038,47 @@
       "prices": [
         {
           "rates": {
-            "input": "0.06",
-            "cached_input": "0.012",
-            "output": "0.18"
+            "input": "0.075",
+            "cached_input": "0.015",
+            "output": "0.225"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inclusionai/ling-3.2-air",
+      "display_name": "inclusionAI: Ling 3.2 Air",
+      "vendor": "inclusionai",
+      "canonical_id": "inclusionai/ling-3.2-air",
+      "aliases": [
+        "inclusionai/ling-3.2-air-20261125"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.5",
+            "cached_input": "0.05",
+            "output": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inclusionai/ling-3.2-flash",
+      "display_name": "inclusionAI: Ling 3.2 Flash",
+      "vendor": "inclusionai",
+      "canonical_id": "inclusionai/ling-3.2-flash",
+      "aliases": [
+        "inclusionai/ling-3.2-flash-20261113"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.06",
+            "output": "0.9"
           }
         }
       ]
@@ -3056,6 +3094,25 @@
           "rates": {
             "input": "0",
             "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inclusionai/lingsante-3.1-air-vl",
+      "display_name": "inclusionAI: LingSante 3.1 Air VL",
+      "vendor": "inclusionai",
+      "canonical_id": "inclusionai/lingsante-3.1-air-vl",
+      "aliases": [
+        "inclusionai/lingsante-3.1-air-vl-20261126"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.06",
+            "cached_input": "0.012",
+            "output": "0.18"
           }
         }
       ]
@@ -3416,9 +3473,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.35",
+            "input": "0.3",
             "cached_input": "0.04",
-            "output": "1.5"
+            "output": "1.2"
           }
         }
       ]
@@ -3700,9 +3757,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.27",
-            "cached_input": "0.03",
-            "output": "0.95"
+            "input": "0.3",
+            "cached_input": "0.06",
+            "output": "1.2"
           }
         }
       ]
@@ -4356,9 +4413,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.6",
-            "cached_input": "0.12",
-            "output": "3"
+            "input": "0.63",
+            "cached_input": "0.15",
+            "output": "3.5"
           }
         }
       ]
@@ -4720,7 +4777,7 @@
           "rates": {
             "input": "0.5",
             "cached_input": "0.1",
-            "output": "2.2"
+            "output": "2.15"
           }
         }
       ]
@@ -4821,7 +4878,7 @@
           "rates": {
             "input": "0.15",
             "cached_input": "0.02",
-            "output": "0.47"
+            "output": "0.45"
           }
         }
       ]
@@ -8367,9 +8424,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.45",
-            "cached_input": "0.22",
-            "output": "3"
+            "input": "0.5",
+            "cached_input": "0.3",
+            "output": "3.6"
           }
         }
       ]
@@ -8386,8 +8443,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.17",
-            "output": "0.25"
+            "input": "0.072",
+            "cached_input": "0.065",
+            "output": "0.106"
           }
         }
       ]
@@ -8490,9 +8548,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.05",
-            "cached_input": "0.025",
-            "output": "0.7"
+            "input": "0.1",
+            "cached_input": "0.035",
+            "output": "0.89"
           }
         }
       ]
@@ -8708,9 +8766,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.15",
-            "cached_input": "0.0375",
-            "output": "1.875"
+            "input": "0.06",
+            "cached_input": "0.059",
+            "output": "1.96"
           }
         }
       ]
@@ -8905,8 +8963,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.25",
-            "cached_input": "0.05",
+            "input": "0.3",
+            "cached_input": "0.04",
             "output": "1"
           }
         }
@@ -9229,6 +9287,25 @@
       ]
     },
     {
+      "id": "stepfun/step-5",
+      "display_name": "StepFun: Step 5",
+      "vendor": "stepfun",
+      "canonical_id": "stepfun/step-5",
+      "aliases": [
+        "stepfun/step-5-20261130"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1",
+            "cached_input": "0.1",
+            "output": "2.7"
+          }
+        }
+      ]
+    },
+    {
       "id": "stepfun/step-5-preview",
       "display_name": "StepFun: Step 5 Preview",
       "vendor": "stepfun",
@@ -9328,9 +9405,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.14",
-            "cached_input": "0.035",
-            "output": "0.58"
+            "input": "0.0825",
+            "cached_input": "0.020625",
+            "output": "0.33"
           }
         }
       ]
@@ -9385,9 +9462,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.035",
-            "cached_input": "0.0015",
-            "output": "0.1405"
+            "input": "0.07",
+            "cached_input": "0.003",
+            "output": "0.281"
           }
         }
       ]
@@ -9489,9 +9566,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.075",
-            "cached_input": "0.015",
-            "output": "0.3"
+            "input": "0.06",
+            "cached_input": "0.012",
+            "output": "0.24"
           }
         }
       ]
@@ -9508,9 +9585,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.3",
+            "input": "0.15",
             "cached_input": "0.03",
-            "output": "1"
+            "output": "0.5"
           }
         }
       ]
@@ -9576,6 +9653,22 @@
           "rates": {
             "input": "0",
             "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tngtech/deepseek-r1t2-chimera",
+      "display_name": "TNG: DeepSeek R1T2 Chimera",
+      "vendor": "tngtech",
+      "canonical_id": "tngtech/deepseek-r1t2-chimera",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1",
+            "cached_input": "0.02",
+            "output": "2.625"
           }
         }
       ]
@@ -9673,6 +9766,25 @@
       ]
     },
     {
+      "id": "upstage/solar-mini-4-5",
+      "display_name": "Upstage: Solar Mini 4.5 (Preview)",
+      "vendor": "upstage",
+      "canonical_id": "upstage/solar-mini-4-5",
+      "aliases": [
+        "upstage/solar-mini-4-5-20261125"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.01",
+            "cached_input": "0.001",
+            "output": "0.04"
+          }
+        }
+      ]
+    },
+    {
       "id": "upstage/solar-mini4",
       "display_name": "Upstage: Solar Mini 4",
       "vendor": "upstage",
@@ -9703,6 +9815,25 @@
             "input": "0.15",
             "cached_input": "0.015",
             "output": "0.6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "upstage/solar-pro-4-contributor",
+      "display_name": "Upstage: Solar Pro 4 Contributor",
+      "vendor": "upstage",
+      "canonical_id": "upstage/solar-pro-4-contributor",
+      "aliases": [
+        "upstage/solar-pro-4-contributor-20261125"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.09",
+            "cached_input": "0.018",
+            "output": "0.36"
           }
         }
       ]
@@ -10083,6 +10214,25 @@
       ]
     },
     {
+      "id": "xiaomi/mimo-v2.6-flash-mopd",
+      "display_name": "Xiaomi: MiMo-V2.6-Flash-MOPD",
+      "vendor": "xiaomi",
+      "canonical_id": "xiaomi/mimo-v2.6-flash-mopd",
+      "aliases": [
+        "xiaomi/mimo-v2.6-flash-mopd-20260927"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.5",
+            "cached_input": "0.05",
+            "output": "1"
+          }
+        }
+      ]
+    },
+    {
       "id": "xiaomi/mimo-v2.6-pro",
       "display_name": "Xiaomi: MiMo-V2.6-Pro",
       "vendor": "xiaomi",
@@ -10160,9 +10310,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.13",
-            "cached_input": "0.025",
-            "output": "0.85"
+            "input": "0.2",
+            "cached_input": "0.03",
+            "output": "1.1"
           }
         }
       ]
@@ -10212,7 +10362,7 @@
         {
           "rates": {
             "input": "0.3",
-            "cached_input": "0.055",
+            "cached_input": "0.05",
             "output": "0.9"
           }
         }
@@ -10230,9 +10380,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.6",
-            "cached_input": "0.11",
-            "output": "2.2"
+            "input": "0.4",
+            "cached_input": "0.08",
+            "output": "1.75"
           }
         }
       ]
@@ -10593,8 +10743,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.035",
-            "cached_input": "0.005",
+            "input": "0.036",
+            "cached_input": "0.01",
             "output": "0.5"
           }
         }
@@ -10697,6 +10847,22 @@
             "input": "1.4989",
             "cached_input": "0.3",
             "output": "10.758"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~moonshotai/kimi-pro-latest",
+      "display_name": "MoonshotAI: Kimi Pro Latest",
+      "vendor": "~moonshotai",
+      "canonical_id": "~moonshotai/kimi-pro-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.2403",
+            "cached_input": "0.2",
+            "output": "8.1523"
           }
         }
       ]
@@ -10883,9 +11049,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.0475",
+            "input": "0.0356",
             "cached_input": "0.03",
-            "output": "0.0729"
+            "output": "0.0815"
           }
         }
       ]
