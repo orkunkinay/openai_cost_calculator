@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "deepinfra",
   "currency": "USD",
-  "verified_at": "2026-11-30",
+  "verified_at": "2026-12-07",
   "sources": [
     {
       "id": "deepinfra-models-api",
@@ -3425,6 +3425,21 @@
       ]
     },
     {
+      "id": "inclusionAI/Ling-3.2-flash",
+      "vendor": "inclusionai",
+      "canonical_id": "inclusionai/ling-3.2-flash",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.06",
+            "output": "0.9"
+          }
+        }
+      ]
+    },
+    {
       "id": "inclusionAI/LingSante-3.1-air-VL",
       "vendor": "inclusionai",
       "canonical_id": "inclusionai/lingsante-3.1-air-vl",
@@ -3432,9 +3447,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.06",
-            "cached_input": "0.012",
-            "output": "0.18"
+            "input": "0.12",
+            "cached_input": "0.024",
+            "output": "0.36"
           }
         }
       ]

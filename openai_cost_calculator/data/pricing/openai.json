@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "openai",
   "currency": "USD",
-  "verified_at": "2026-11-23",
+  "verified_at": "2026-12-07",
   "sources": [
     {
       "id": "legacy-csv",
@@ -1600,30 +1600,30 @@
       "prices": [
         {
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "20"
-          }
-        },
-        {
-          "min_input_tokens": 272000,
-          "rates": {
-            "input": "8",
-            "cached_input": "0.8",
-            "cache_write": "10",
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
             "output": "30"
           }
         },
         {
+          "min_input_tokens": 272000,
+          "rates": {
+            "input": "10",
+            "cached_input": "1",
+            "cache_write": "12.5",
+            "output": "45"
+          }
+        },
+        {
           "conditions": {
             "service_tier": "batch"
           },
           "rates": {
-            "input": "2",
-            "cached_input": "0.2",
-            "cache_write": "2.5",
-            "output": "10"
+            "input": "2.5",
+            "cached_input": "0.25",
+            "cache_write": "3.125",
+            "output": "15"
           }
         },
         {
@@ -1632,10 +1632,10 @@
           },
           "min_input_tokens": 272000,
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "15"
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
+            "output": "22.5"
           }
         },
         {
@@ -1643,10 +1643,10 @@
             "service_tier": "flex"
           },
           "rates": {
-            "input": "2",
-            "cached_input": "0.2",
-            "cache_write": "2.5",
-            "output": "10"
+            "input": "2.5",
+            "cached_input": "0.25",
+            "cache_write": "3.125",
+            "output": "15"
           }
         },
         {
@@ -1655,10 +1655,10 @@
           },
           "min_input_tokens": 272000,
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "15"
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
+            "output": "22.5"
           }
         },
         {
@@ -1666,22 +1666,22 @@
             "service_tier": "priority"
           },
           "rates": {
-            "input": "8",
-            "cached_input": "0.8",
-            "cache_write": "10",
-            "output": "40"
-          }
-        },
-        {
-          "conditions": {
-            "service_tier": "priority"
-          },
-          "min_input_tokens": 272000,
-          "rates": {
-            "input": "16",
-            "cached_input": "1.6",
-            "cache_write": "20",
+            "input": "10",
+            "cached_input": "1",
+            "cache_write": "12.5",
             "output": "60"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "min_input_tokens": 272000,
+          "rates": {
+            "input": "20",
+            "cached_input": "2",
+            "cache_write": "25",
+            "output": "90"
           }
         }
       ]

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "bedrock",
   "currency": "USD",
-  "verified_at": "2026-11-23",
+  "verified_at": "2026-12-07",
   "sources": [
     {
       "id": "aws-price-list-api",
@@ -13,6 +13,155 @@
     }
   ],
   "models": [
+    {
+      "id": "amazon.ergo-1.0",
+      "display_name": "Amazon Ergo 1.0",
+      "vendor": "amazon",
+      "canonical_id": "amazon/ergo-1.0",
+      "source": "aws-price-list-api",
+      "prices": [
+        {
+          "conditions": {
+            "region": "eu-central-1"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu-central-1",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu-central-1",
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "global"
+          },
+          "rates": {
+            "input": "1",
+            "cached_input": "0.03",
+            "cache_write": "1.25",
+            "output": "3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "global",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1",
+            "cached_input": "0.03",
+            "cache_write": "1.25",
+            "output": "3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "global",
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "1",
+            "cached_input": "0.03",
+            "cache_write": "1.25",
+            "output": "3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1",
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2",
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.033",
+            "cache_write": "1.375",
+            "output": "3.3"
+          }
+        }
+      ]
+    },
     {
       "id": "amazon.nova2.0lite",
       "display_name": "Nova 2.0 Lite",
