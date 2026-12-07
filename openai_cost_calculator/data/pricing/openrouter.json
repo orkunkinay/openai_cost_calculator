@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "openrouter",
   "currency": "USD",
-  "verified_at": "2026-11-30",
+  "verified_at": "2026-12-07",
   "sources": [
     {
       "id": "openrouter-models-api",
@@ -124,6 +124,25 @@
       ]
     },
     {
+      "id": "amazon/ergo-1.0",
+      "display_name": "Amazon Ergo",
+      "vendor": "amazon",
+      "canonical_id": "amazon/ergo-1.0",
+      "aliases": [
+        "amazon/ergo-1.0-20261201"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1",
+            "cached_input": "0.03",
+            "output": "3"
+          }
+        }
+      ]
+    },
+    {
       "id": "amazon/nova-2-lite-v1",
       "display_name": "Amazon: Nova 2 Lite",
       "vendor": "amazon",
@@ -132,8 +151,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.3",
-            "output": "2.5"
+            "input": "0.33",
+            "output": "2.75"
           }
         }
       ]
@@ -456,6 +475,72 @@
             "cache_write": "0.3125",
             "cache_write_1h": "0.5",
             "output": "1.25",
+            "web_search": "0.01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anthropic/claude-mythos-5",
+      "display_name": "Anthropic: Claude Mythos 5",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-mythos-5",
+      "aliases": [
+        "anthropic/claude-mythos-5-20260609"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "10",
+            "cached_input": "1",
+            "cache_write": "12.5",
+            "cache_write_1h": "20",
+            "output": "50",
+            "web_search": "0.01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anthropic/claude-mythos-5.1",
+      "display_name": "Anthropic: Claude Mythos 5.1",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-mythos-5.1",
+      "aliases": [
+        "anthropic/claude-mythos-5.1-20260901"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "10",
+            "cached_input": "0.25",
+            "cache_write": "12.5",
+            "cache_write_1h": "20",
+            "output": "50",
+            "web_search": "0.01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anthropic/claude-mythos-5.2",
+      "display_name": "Anthropic: Claude Mythos 5.2",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-mythos-5.2",
+      "aliases": [
+        "anthropic/claude-mythos-5.2-20261109"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "8",
+            "cached_input": "0.2",
+            "cache_write": "10",
+            "cache_write_1h": "16",
+            "output": "40",
             "web_search": "0.01"
           }
         }
@@ -999,6 +1084,25 @@
       ]
     },
     {
+      "id": "baidu/ernie-5.5-flash-preview",
+      "display_name": "Baidu: ERNIE-5.5-Flash-Preview",
+      "vendor": "baidu",
+      "canonical_id": "baidu/ernie-5.5-flash-preview",
+      "aliases": [
+        "baidu/ernie-5.5-flash-preview-20261110"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.28",
+            "cached_input": "0.028",
+            "output": "1.13"
+          }
+        }
+      ]
+    },
+    {
       "id": "baidu/ernie-5.5-flash-preview:free",
       "display_name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
       "vendor": "baidu",
@@ -1318,8 +1422,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.2574",
-            "output": "1.0287"
+            "input": "0.32",
+            "output": "0.89"
           }
         }
       ]
@@ -1483,9 +1587,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.0456",
-            "cached_input": "0.035",
-            "output": "0.27"
+            "input": "0.06",
+            "cached_input": "0.015",
+            "output": "0.18"
           }
         }
       ]
@@ -1594,7 +1698,7 @@
       "prices": [
         {
           "rates": {
-            "input": "0.03",
+            "input": "0.02",
             "cached_input": "0.001",
             "output": "0.2"
           }
@@ -1613,6 +1717,22 @@
             "input": "0.035",
             "cached_input": "0.0029",
             "output": "0.149"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017:tee",
+      "display_name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
+      "vendor": "deepseek",
+      "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.006",
+            "output": "1.2"
           }
         }
       ]
@@ -2416,12 +2536,12 @@
       "prices": [
         {
           "rates": {
-            "input": "2",
-            "cached_input": "0.1",
-            "cache_write": "0.1875",
-            "input_audio": "2",
-            "cached_input_audio": "0.1",
-            "output": "10",
+            "input": "4",
+            "cached_input": "0.2",
+            "cache_write": "0.375",
+            "input_audio": "4",
+            "cached_input_audio": "0.2",
+            "output": "20",
             "web_search": "0.014"
           }
         }
@@ -2436,12 +2556,12 @@
       "prices": [
         {
           "rates": {
-            "input": "1",
-            "cached_input": "0.05",
-            "cache_write": "0.1875",
-            "input_audio": "1",
-            "cached_input_audio": "0.05",
-            "output": "5",
+            "input": "2",
+            "cached_input": "0.1",
+            "cache_write": "0.375",
+            "input_audio": "2",
+            "cached_input_audio": "0.1",
+            "output": "10",
             "web_search": "0.014"
           }
         }
@@ -2459,12 +2579,12 @@
       "prices": [
         {
           "rates": {
-            "input": "2",
-            "cached_input": "0.1",
-            "cache_write": "0.1875",
-            "input_audio": "2",
-            "cached_input_audio": "0.1",
-            "output": "10",
+            "input": "4",
+            "cached_input": "0.2",
+            "cache_write": "0.375",
+            "input_audio": "4",
+            "cached_input_audio": "0.2",
+            "output": "20",
             "web_search": "0.014"
           }
         }
@@ -2479,12 +2599,12 @@
       "prices": [
         {
           "rates": {
-            "input": "1",
-            "cached_input": "0.05",
-            "cache_write": "0.1875",
-            "input_audio": "1",
-            "cached_input_audio": "0.05",
-            "output": "5",
+            "input": "2",
+            "cached_input": "0.1",
+            "cache_write": "0.375",
+            "input_audio": "2",
+            "cached_input_audio": "0.1",
+            "output": "10",
             "web_search": "0.014"
           }
         }
@@ -2725,6 +2845,22 @@
           "rates": {
             "input": "0",
             "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:tee",
+      "display_name": "Google: Gemma 4 26B A4B  (TEE)",
+      "vendor": "google",
+      "canonical_id": "google/gemma-4-26b-a4b-it",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.045",
+            "cached_input": "0.0045",
+            "output": "0.165"
           }
         }
       ]
@@ -3110,9 +3246,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.06",
-            "cached_input": "0.012",
-            "output": "0.18"
+            "input": "0.12",
+            "cached_input": "0.024",
+            "output": "0.36"
           }
         }
       ]
@@ -3838,6 +3974,25 @@
       ]
     },
     {
+      "id": "minimax/minimax-m4",
+      "display_name": "MiniMax: MiniMax M4",
+      "vendor": "minimax",
+      "canonical_id": "minimax/minimax-m4",
+      "aliases": [
+        "minimax/minimax-m4-20261203"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.8",
+            "cached_input": "0.05",
+            "output": "3.1"
+          }
+        }
+      ]
+    },
+    {
       "id": "mistralai/codestral-2508",
       "display_name": "Mistral: Codestral 2508",
       "vendor": "mistralai",
@@ -4394,9 +4549,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.65",
-            "cached_input": "0.15",
-            "output": "3.41"
+            "input": "0.95",
+            "cached_input": "0.16",
+            "output": "4"
           }
         }
       ]
@@ -4775,9 +4930,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.5",
+            "input": "0.25",
             "cached_input": "0.1",
-            "output": "2.15"
+            "output": "2"
           }
         }
       ]
@@ -4842,9 +4997,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.07",
-            "cached_input": "0.04",
-            "output": "0.2"
+            "input": "0.06",
+            "cached_input": "0.03",
+            "output": "0.16"
           }
         }
       ]
@@ -4878,7 +5033,7 @@
           "rates": {
             "input": "0.15",
             "cached_input": "0.02",
-            "output": "0.45"
+            "output": "0.47"
           }
         }
       ]
@@ -5959,6 +6114,37 @@
       ]
     },
     {
+      "id": "openai/gpt-5.6-cyber",
+      "display_name": "OpenAI: GPT-5.6 Cyber",
+      "vendor": "openai",
+      "canonical_id": "openai/gpt-5.6-cyber",
+      "aliases": [
+        "openai/gpt-5.6-cyber-20260807"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "12.5",
+            "cached_input": "1.25",
+            "cache_write": "15.625",
+            "output": "75",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "min_input_tokens": 272000,
+          "rates": {
+            "input": "25",
+            "cached_input": "2.5",
+            "cache_write": "31.25",
+            "output": "112.5",
+            "web_search": "0.01"
+          }
+        }
+      ]
+    },
+    {
       "id": "openai/gpt-5.6-luna",
       "display_name": "OpenAI: GPT-5.6 Luna",
       "vendor": "openai",
@@ -6084,20 +6270,20 @@
       "prices": [
         {
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "20",
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
+            "output": "30",
             "web_search": "0.01"
           }
         },
         {
           "min_input_tokens": 272000,
           "rates": {
-            "input": "8",
-            "cached_input": "0.8",
-            "cache_write": "10",
-            "output": "30",
+            "input": "10",
+            "cached_input": "1",
+            "cache_write": "12.5",
+            "output": "45",
             "web_search": "0.01"
           }
         }
@@ -6115,20 +6301,20 @@
       "prices": [
         {
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "20",
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
+            "output": "30",
             "web_search": "0.01"
           }
         },
         {
           "min_input_tokens": 272000,
           "rates": {
-            "input": "8",
-            "cached_input": "0.8",
-            "cache_write": "10",
-            "output": "30",
+            "input": "10",
+            "cached_input": "1",
+            "cache_write": "12.5",
+            "output": "45",
             "web_search": "0.01"
           }
         }
@@ -6143,20 +6329,20 @@
       "prices": [
         {
           "rates": {
-            "input": "2",
-            "cached_input": "0.2",
-            "cache_write": "2.5",
-            "output": "10",
+            "input": "2.5",
+            "cached_input": "0.25",
+            "cache_write": "3.125",
+            "output": "15",
             "web_search": "0.01"
           }
         },
         {
           "min_input_tokens": 272000,
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "15",
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
+            "output": "22.5",
             "web_search": "0.01"
           }
         }
@@ -6171,20 +6357,20 @@
       "prices": [
         {
           "rates": {
-            "input": "2",
-            "cached_input": "0.2",
-            "cache_write": "2.5",
-            "output": "10",
+            "input": "2.5",
+            "cached_input": "0.25",
+            "cache_write": "3.125",
+            "output": "15",
             "web_search": "0.01"
           }
         },
         {
           "min_input_tokens": 272000,
           "rates": {
-            "input": "4",
-            "cached_input": "0.4",
-            "cache_write": "5",
-            "output": "15",
+            "input": "5",
+            "cached_input": "0.5",
+            "cache_write": "6.25",
+            "output": "22.5",
             "web_search": "0.01"
           }
         }
@@ -7270,9 +7456,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.075",
-            "cached_input": "0.0375",
-            "output": "0.3"
+            "input": "0.17",
+            "cached_input": "0.09",
+            "output": "0.36"
           }
         }
       ]
@@ -8443,9 +8629,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.072",
-            "cached_input": "0.065",
-            "output": "0.106"
+            "input": "0.085",
+            "cached_input": "0.0765",
+            "output": "0.125"
           }
         }
       ]
@@ -8548,9 +8734,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.1",
-            "cached_input": "0.035",
-            "output": "0.89"
+            "input": "0.117",
+            "cached_input": "0.105",
+            "output": "0.878"
           }
         }
       ]
@@ -8898,6 +9084,41 @@
       ]
     },
     {
+      "id": "qwen/qwen4-35b-a3b",
+      "display_name": "Qwen: Qwen4 35B A3B",
+      "vendor": "qwen",
+      "canonical_id": "qwen/qwen4-35b-a3b",
+      "aliases": [
+        "qwen/qwen4-35b-a3b-20261203"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.06",
+            "cached_input": "0.003",
+            "output": "0.36"
+          }
+        }
+      ]
+    },
+    {
+      "id": "qwen/qwen4-35b-a3b:tee",
+      "display_name": "Qwen: Qwen4 35B A3B (TEE)",
+      "vendor": "qwen",
+      "canonical_id": "qwen/qwen4-35b-a3b",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.039",
+            "cached_input": "0.002925",
+            "output": "0.29"
+          }
+        }
+      ]
+    },
+    {
       "id": "qwen/qwen4-max",
       "display_name": "Qwen: Qwen4 Max",
       "vendor": "qwen",
@@ -8941,6 +9162,21 @@
       "display_name": "Recursive: Flint (free)",
       "vendor": "recursive",
       "canonical_id": "recursive/flint-v1.0",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0",
+            "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "display_name": "Recursive: Flint 1.1 (free)",
+      "vendor": "recursive",
+      "canonical_id": "recursive/flint-v1.1",
       "source": "openrouter-models-api",
       "prices": [
         {
@@ -9048,9 +9284,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.1",
-            "cached_input": "0.025",
-            "output": "0.3"
+            "input": "0.2",
+            "cached_input": "0.02",
+            "output": "0.6"
           }
         }
       ]
@@ -9145,9 +9381,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.95",
-            "cached_input": "0.15",
-            "output": "4",
+            "input": "1.9",
+            "cached_input": "0.3",
+            "output": "6",
             "web_search": "0.007"
           }
         }
@@ -9238,10 +9474,40 @@
       ]
     },
     {
+      "id": "scaledown/toolcall:free",
+      "display_name": "ScaleDown: Toolcall (free)",
+      "vendor": "scaledown",
+      "canonical_id": "scaledown/toolcall",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0",
+            "output": "0"
+          }
+        }
+      ]
+    },
+    {
       "id": "stealth/space-bunny-alpha",
       "display_name": "Space Bunny Alpha",
       "vendor": "stealth",
       "canonical_id": "stealth/space-bunny-alpha",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0",
+            "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stealth/tinsel-alpha",
+      "display_name": "Tinsel Alpha",
+      "vendor": "stealth",
+      "canonical_id": "stealth/tinsel-alpha",
       "source": "openrouter-models-api",
       "prices": [
         {
@@ -9443,9 +9709,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.417",
-            "cached_input": "0.021",
-            "output": "1.2505"
+            "input": "0.834",
+            "cached_input": "0.042",
+            "output": "2.501"
           }
         }
       ]
@@ -9481,9 +9747,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.7506",
-            "cached_input": "0.0378",
-            "output": "2.2509"
+            "input": "0.834",
+            "cached_input": "0.042",
+            "output": "2.501"
           }
         }
       ]
@@ -9566,9 +9832,25 @@
       "prices": [
         {
           "rates": {
-            "input": "0.06",
-            "cached_input": "0.012",
-            "output": "0.24"
+            "input": "0.02475",
+            "cached_input": "0.01176",
+            "output": "0.099"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thinkingmachines/inkling-2-mini:tee",
+      "display_name": "Thinking Machines: Inkling 2 Mini (TEE)",
+      "vendor": "thinkingmachines",
+      "canonical_id": "thinkingmachines/inkling-2-mini",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.025",
+            "cached_input": "0.0025",
+            "output": "0.1"
           }
         }
       ]
@@ -9767,7 +10049,7 @@
     },
     {
       "id": "upstage/solar-mini-4-5",
-      "display_name": "Upstage: Solar Mini 4.5 (Preview)",
+      "display_name": "Upstage: Solar Mini 4.5",
       "vendor": "upstage",
       "canonical_id": "upstage/solar-mini-4-5",
       "aliases": [
@@ -10455,9 +10737,25 @@
       "prices": [
         {
           "rates": {
-            "input": "1.4",
-            "cached_input": "0.26",
-            "output": "4.4"
+            "input": "0.8498",
+            "cached_input": "0.15782",
+            "output": "2.6708"
+          }
+        }
+      ]
+    },
+    {
+      "id": "z-ai/glm-5.1:tee",
+      "display_name": "Z.ai: GLM 5.1 (TEE)",
+      "vendor": "z-ai",
+      "canonical_id": "z-ai/glm-5.1",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.85",
+            "cached_input": "0.085",
+            "output": "2.75"
           }
         }
       ]
@@ -10513,6 +10811,22 @@
       ]
     },
     {
+      "id": "z-ai/glm-5.2:tee",
+      "display_name": "Z.ai: GLM 5.2 (TEE)",
+      "vendor": "z-ai",
+      "canonical_id": "z-ai/glm-5.2",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.55",
+            "cached_input": "0.055",
+            "output": "1.75"
+          }
+        }
+      ]
+    },
+    {
       "id": "z-ai/glm-5.3",
       "display_name": "Z.ai: GLM 5.3",
       "vendor": "z-ai",
@@ -10562,6 +10876,22 @@
             "input": "0.023",
             "cached_input": "0.009",
             "output": "0.068"
+          }
+        }
+      ]
+    },
+    {
+      "id": "z-ai/glm-5.3-flash:tee",
+      "display_name": "Z.ai: GLM 5.3 Flash (TEE)",
+      "vendor": "z-ai",
+      "canonical_id": "z-ai/glm-5.3-flash",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.08",
+            "cached_input": "0.012",
+            "output": "0.5"
           }
         }
       ]
@@ -10635,6 +10965,25 @@
             "input": "0.28",
             "cached_input": "0.061",
             "output": "1.249"
+          }
+        }
+      ]
+    },
+    {
+      "id": "z-ai/glm-5.4",
+      "display_name": "Z.ai: GLM 5.4",
+      "vendor": "z-ai",
+      "canonical_id": "z-ai/glm-5.4",
+      "aliases": [
+        "z-ai/glm-5.4-20261202"
+      ],
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.4",
+            "cached_input": "0.26",
+            "output": "4.4"
           }
         }
       ]
@@ -10751,6 +11100,22 @@
       ]
     },
     {
+      "id": "~deepseek/deepseek-flash-latest:tee",
+      "display_name": "DeepSeek: DeepSeek Flash Latest (TEE)",
+      "vendor": "~deepseek",
+      "canonical_id": "~deepseek/deepseek-flash-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.006",
+            "output": "1.2"
+          }
+        }
+      ]
+    },
+    {
       "id": "~deepseek/deepseek-pro-latest",
       "display_name": "DeepSeek: DeepSeek Pro Latest",
       "vendor": "~deepseek",
@@ -10775,9 +11140,29 @@
       "prices": [
         {
           "rates": {
-            "input": "0.0434",
+            "input": "0.0458",
             "cached_input": "0.035",
-            "output": "0.3"
+            "output": "0.27"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~google/gemini-carbon-latest",
+      "display_name": "Google: Gemini Carbon Latest",
+      "vendor": "~google",
+      "canonical_id": "~google/gemini-carbon-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "4",
+            "cached_input": "0.2",
+            "cache_write": "0.375",
+            "input_audio": "4",
+            "cached_input_audio": "0.2",
+            "output": "20",
+            "web_search": "0.014"
           }
         }
       ]
@@ -10797,6 +11182,46 @@
             "input_audio": "1.5",
             "cached_input_audio": "0.075",
             "output": "7.5",
+            "web_search": "0.014"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~google/gemini-hydrogen-latest",
+      "display_name": "Google: Gemini Hydrogen Latest",
+      "vendor": "~google",
+      "canonical_id": "~google/gemini-hydrogen-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.5",
+            "cached_input": "0.075",
+            "cache_write": "0.0833333333333333",
+            "input_audio": "1.5",
+            "cached_input_audio": "0.075",
+            "output": "7.5",
+            "web_search": "0.014"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~google/gemini-neon-latest",
+      "display_name": "Google: Gemini Neon Latest",
+      "vendor": "~google",
+      "canonical_id": "~google/gemini-neon-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "3",
+            "cached_input": "0.15",
+            "cache_write": "0.0833333333333333",
+            "input_audio": "3",
+            "cached_input_audio": "0.15",
+            "output": "15",
             "web_search": "0.014"
           }
         }
@@ -10997,6 +11422,21 @@
       ]
     },
     {
+      "id": "~recursive/flint-latest:free",
+      "display_name": "Recursive: Flint Latest (free)",
+      "vendor": "~recursive",
+      "canonical_id": "~recursive/flint-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0",
+            "output": "0"
+          }
+        }
+      ]
+    },
+    {
       "id": "~unbiased/pareto-latest",
       "display_name": "Pareto Latest",
       "vendor": "~unbiased",
@@ -11049,9 +11489,25 @@
       "prices": [
         {
           "rates": {
-            "input": "0.0356",
+            "input": "0.0399",
             "cached_input": "0.03",
-            "output": "0.0815"
+            "output": "0.0784"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~z-ai/glm-flash-latest:tee",
+      "display_name": "Z.ai: GLM Flash Latest (TEE)",
+      "vendor": "~z-ai",
+      "canonical_id": "~z-ai/glm-flash-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.08",
+            "cached_input": "0.012",
+            "output": "0.5"
           }
         }
       ]

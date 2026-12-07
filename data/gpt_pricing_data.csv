@@ -27,7 +27,7 @@ google/gemini-3.7-flash,,0.75,0.075,3.75,0
 google/gemini-3.8-flash,,0.75,0.075,3.75,0
 google/gemini-3.8-live,,0.75,,4.5,0
 google/gemini-3.8-live-extended-thinking,,0.75,,4.5,0
-google/gemini-4-argon,,2,0.1,10,0
+google/gemini-4-argon,,4,0.2,20,0
 google/gemini-nano-banana-2.1,,1.5,,7.5,0
 google/gemini-omni-1.1-flash,,1.5,,9,0
 google/gemini-omni-flash-preview,,1.5,,9,0
@@ -98,8 +98,8 @@ gpt-5.6,,8,0.8,30,272001
 gpt-5.6-cyber,,12.5,1.25,75,0
 gpt-5.6-luna,,0.2,0.02,1.2,0
 gpt-5.6-luna,,0.4,0.04,1.8,272000
-gpt-5.6-sol,,4,0.4,20,0
-gpt-5.6-sol,,8,0.8,30,272000
+gpt-5.6-sol,,5,0.5,30,0
+gpt-5.6-sol,,10,1,45,272000
 gpt-5.6-terra,,2,0.2,12,0
 gpt-5.6-terra,,4,0.4,18,272000
 gpt-6-astra,,10,1,50,0

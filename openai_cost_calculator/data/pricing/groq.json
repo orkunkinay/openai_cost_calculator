@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "groq",
   "currency": "USD",
-  "verified_at": "2026-11-30",
+  "verified_at": "2026-12-07",
   "sources": [
     {
       "id": "groq-models-docs",
@@ -49,8 +49,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.15",
-            "output": "0.6"
+            "input": "0.33",
+            "output": "0.71"
           }
         }
       ]
@@ -63,8 +63,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.075",
-            "output": "0.3"
+            "input": "0.17",
+            "output": "0.36"
           }
         }
       ]
@@ -77,8 +77,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.075",
-            "output": "0.3"
+            "input": "0.17",
+            "output": "0.36"
           }
         }
       ]
