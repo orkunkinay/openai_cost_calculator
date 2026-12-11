@@ -164,6 +164,10 @@ def calculate_cost(
     used_notes = {key: note for key, note in notes.items() if key in selection.price_set.conditions}
     assumptions = [a for a in selection.assumptions if not any(a.startswith(f"assumed {k}=") for k in used_notes)]
     assumptions += used_notes.values()
+    if spec.experimental:
+        # In-band caveat: a total from an experimental provider is a published-rate
+        # estimate that has not been reconciled with the provider's actual billing.
+        assumptions.append(f"{spec.display_name} is an experimental provider: {spec.status_note}")
     source = data.source(entry.source)
     return Cost(
         provider=spec.id,

@@ -107,7 +107,9 @@ def test_disabled_experimental_provider_is_left_out_of_defaults_but_listable_by_
 def test_enable_and_disable_in_process(lab):
     assert occ.enable_experimental_provider("ACME") is LAB  # aliases and case are accepted
     assert is_provider_enabled("acme-labs")
-    assert calculate_cost("acme-labs", "shared-model", input_tokens=1_000_000, catalog=CATALOG).total == D("0.5")
+    cost = calculate_cost("acme-labs", "shared-model", input_tokens=1_000_000, catalog=CATALOG)
+    assert cost.total == D("0.5")
+    assert cost.assumptions == ("Acme Labs is an experimental provider: cache pricing is unconfirmed.",)
     costs = compare_costs("vendor/shared-model", usage=Usage(input_tokens=1_000_000), catalog=CATALOG)
     assert [c.provider for c in costs] == ["acme-labs", "groq"]  # cheapest first
     assert LAB in list_providers()

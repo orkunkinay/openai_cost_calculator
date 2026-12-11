@@ -17,6 +17,7 @@
   `enable_experimental_provider()` / `disable_experimental_provider()`, the
   `OPENAI_COST_CALCULATOR_EXPERIMENTAL_PROVIDERS` environment variable and
   `ProviderNotEnabledError`. `list_providers(include_experimental=True)` lists them all.
+  Every `Cost` from an experimental provider carries its status note in `assumptions`.
 - Billing validation tooling: `scripts/billing_reconciliation.py` (provider-agnostic) and
   `scripts/validate_ofox_billing.py`, plus an evidence register and methodology under
   `audit/ofox/`.

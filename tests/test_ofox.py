@@ -90,7 +90,8 @@ def test_a_uncached_request():
     assert cost.total == D("0.00168")
     assert cost.resolved_model == MODEL and cost.provider == "ofox"
     assert cost.source_url == "https://ofox.ai/llms-full.txt" and cost.verified_at == date(2026, 12, 11)
-    assert cost.assumptions == ()
+    (caveat,) = cost.assumptions  # every Ofox total says it is not billing-verified
+    assert caveat.startswith("Ofox Hosted (OfoxAI) is an experimental provider") and "reconciled" in caveat
     # The same request as the OpenAI-compatible response Ofox returns.
     assert estimate_response_cost(_response(10_000, 1_000), provider="ofox", at=AT).total == D("0.00168")
 
