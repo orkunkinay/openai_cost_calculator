@@ -7,6 +7,8 @@
 OpenAI, Anthropic, Google Gemini API, Google Vertex AI, Azure OpenAI, Amazon Bedrock,
 OpenRouter, DeepSeek, Together AI, Groq, Fireworks AI, DeepInfra and Mistral — with prices
 pulled automatically from each provider's **official** pricing API or documentation.
+[Ofox Hosted](docs/providers/ofox.md) is available as an **experimental, opt-in** provider
+while its cache billing is being verified.
 
 ```python
 from openai_cost_calculator import calculate_cost
@@ -164,6 +166,29 @@ estimate_response_cost(openai_response, provider="openai")
 estimate_response_cost(converse_response, provider="bedrock", model="anthropic.claude-haiku-4-5")
 ```
 
+### Your own rates
+
+The catalog holds each provider's published prices. If your account is billed differently
+(a negotiated discount, or a provider that bills "at the rate shown in your account"), or the
+catalog marks a rate as unverified, supply the rate for that call. Rates use the catalog's
+units: USD per 1M tokens, or per call for tool calls.
+
+```python
+cost = calculate_cost(
+    "openai", "gpt-4o-mini", input_tokens=1_000_000, output_tokens=1_000_000,
+    rate_overrides={"input": "0.10"}, rate_source="enterprise agreement 2026-12",
+)
+cost.total                                     # Decimal('0.70')
+[(i.dimension, i.rate_origin) for i in cost.items]
+# [('input', 'override'), ('output', 'catalog')]
+cost.rate_overrides, cost.rate_source          # ({'input': Decimal('0.10')}, 'enterprise agreement 2026-12')
+```
+
+The CLI equivalent is `--rate input=0.10 --rate-source "..."`. Overridden lines are marked,
+and the `Cost` records the rates and their source in `rate_overrides`, `rate_source` and
+`assumptions`, so a total built on your rates is never presented as a catalog price. Floats
+are rejected: pass a `str`, `int` or `Decimal`.
+
 ### Compare providers, inspect prices
 
 ```python
@@ -187,11 +212,16 @@ All pricing errors derive from `PricingError` (a `ValueError`) and say what to d
 | `AmbiguousModelError` | an identifier matches several offerings; lists them |
 | `PricingUnavailableError` | the model exists but not for the requested tier/region/date; lists what is available |
 | `MissingRateError` | usage contains a dimension the model has no price for (e.g. audio tokens on a text model) |
+| `UnpricedUsageError` | a `MissingRateError`: usage contains a dimension the provider bills at a rate that is **not verified yet**; no total is returned, but `known_subtotal` and `unpriced` say what is known |
+| `ProviderNotEnabledError` | the provider is experimental; opt in with `enable_experimental_provider(...)` |
 | `UsageError` | negative, non-integer or inconsistent usage |
 
 Missing rates are never silently replaced by another dimension's price, with two deliberate
 exceptions: cache reads/writes fall back to the input rate (how providers without separate
-cache pricing bill them) and reasoning tokens to the output rate.
+cache pricing bill them) and reasoning tokens to the output rate. A rate the catalog marks as
+*unpriced* (known to be billed, but unverified) never falls back: an unknown price is neither
+zero nor some other dimension's price, so the library reports the calculation as incomplete
+instead of returning a total.
 
 ---
 
@@ -212,9 +242,28 @@ cache pricing bill them) and reasoning tokens to the output rate.
 | `fireworks` | `fireworks-ai` | Fireworks serverless pricing docs (official docs) |
 | `deepinfra` | | DeepInfra model list API (official API) |
 | `mistral` | `mistral-ai` | Mistral API pricing page (official docs) |
+| `ofox` *(experimental)* | `ofoxai`, `ofox-hosted` | OfoxAI `llms-full.txt`, cross-checked with ofox.ai/hosted (official docs) |
 
 `openai-cost-calculator pricing providers` shows model counts and when each provider's data
 was last verified. Every `Cost` carries `source_url` and `verified_at`.
+
+### Experimental providers
+
+A provider whose billing is not fully verified ships as *experimental*. Its prices are in the
+catalog, validated and synced like any other, but nothing is priced until you opt in:
+
+```python
+import openai_cost_calculator as occ
+
+occ.enable_experimental_provider("ofox")   # or OPENAI_COST_CALCULATOR_EXPERIMENTAL_PROVIDERS=ofox
+occ.calculate_cost("ofox", "ofox/deepseek-v4.1-flash", input_tokens=10_000, output_tokens=1_000).total
+# Decimal('0.00168')
+```
+
+Until then, pricing calls raise `ProviderNotEnabledError`, and the provider is left out of
+`list_providers()`, `list_models()` and `compare_costs()` by default. Each experimental
+provider documents what is unverified and what would make it stable:
+[Ofox Hosted](docs/providers/ofox.md).
 
 ---
 
@@ -290,8 +339,9 @@ Claude Code and Codex status-line integrations are documented in
 
 ## Limitations
 
-- Prices are list prices. Negotiated discounts, credits, free tiers and invoicing rounding
-  are not modelled; subscription (OAuth) usage is an API-equivalent estimate.
+- Prices are list prices. Pass negotiated or account-specific rates with `rate_overrides`
+  ([Your own rates](#your-own-rates)). Credits, free tiers, minimum charges and invoicing
+  rounding are not modelled; subscription (OAuth) usage is an API-equivalent estimate.
 - Non-token billing (per image, per second of audio/video, per character, per page,
   provisioned throughput, storage) is out of scope and skipped by the parsers.
 - Free-quota tool fees (e.g. Gemini grounding after N free requests) are not modelled.
@@ -301,6 +351,9 @@ Claude Code and Codex status-line integrations are documented in
 - DeepSeek's off-peak calendar excludes Chinese public holidays (billed off-peak).
 - Cross-provider comparison relies on canonical ids, which are exact for first-party models
   (OpenAI, Anthropic, Google) and best-effort for open-weight models hosted by many providers.
+- Ofox Hosted (experimental) cannot total requests with cached tokens unless you supply your
+  account's cache-read rate; only its `ofox/…` Hosted route is covered. See
+  [docs/providers/ofox.md](docs/providers/ofox.md#known-limitations).
 
 ---
 
@@ -314,7 +367,8 @@ mypy
 ```
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — domain model, layering and design decisions
-- [docs/ADDING_A_PROVIDER.md](docs/ADDING_A_PROVIDER.md) — adding a provider step by step
+- [docs/ADDING_A_PROVIDER.md](docs/ADDING_A_PROVIDER.md) — adding and validating a provider step by step
+- [audit/ofox/](audit/ofox/README.md) — worked example: Ofox Hosted sources, evidence register and billing harness
 - [docs/PRICING_UPDATES.md](docs/PRICING_UPDATES.md) — the automated update pipeline
 
 ---

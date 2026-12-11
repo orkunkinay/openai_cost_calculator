@@ -45,3 +45,6 @@ Thumbs.db
 
 # Pip dependency files
 pip-wheel-metadata/
+
+# Raw output of scripts/validate_ofox_billing.py run: review before committing a copy as evidence
+audit/ofox/results/live-*

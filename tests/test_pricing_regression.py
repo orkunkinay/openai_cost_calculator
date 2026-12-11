@@ -28,6 +28,7 @@ from openai_cost_calculator.sync.sources import (
     gemini,
     hosts,
     mistral,
+    ofox,
     openai,
     openrouter,
     vertex,
@@ -82,6 +83,7 @@ def catalog():
             _provider(_Src(hosts.FIREWORKS_SOURCE), "fireworks", fireworks),
             _provider(deepinfra, "deepinfra", deepinfra.parse(json.loads(_text("deepinfra_models.json")))),
             _provider(mistral, "mistral", mistral.parse(_text("mistral_pricing.html"))),
+            _provider(ofox, "ofox", ofox.parse(_text("ofox_llms_full.md"))),
         ]
     )
 
@@ -175,6 +177,25 @@ def catalog():
 def test_documented_prices_end_to_end(catalog, provider, model, kwargs, expected):
     cost = calculate_cost(provider, model, catalog=catalog, at=ON, **kwargs)
     assert cost.total == expected
+
+
+def test_ofox_hosted_end_to_end_with_unverified_cache_reads(catalog):
+    """ofox.ai/hosted (2026-12-11): $0.12 uncached input, $0.48 output; cache reads unverified."""
+    from openai_cost_calculator import UnpricedUsageError, disable_experimental_provider, enable_experimental_provider
+
+    enable_experimental_provider("ofox")
+    try:
+        response = {
+            "model": "ofox/deepseek-v4.1-flash",
+            "usage": {"prompt_tokens": 10_000, "completion_tokens": 1_000},
+        }
+        assert estimate_response_cost(response, provider="ofox", catalog=catalog, at=ON).total == D("0.00168")
+        response["usage"]["prompt_tokens_details"] = {"cached_tokens": 8_000}
+        with pytest.raises(UnpricedUsageError) as caught:
+            estimate_response_cost(response, provider="ofox", catalog=catalog, at=ON)
+        assert (caught.value.known_subtotal, caught.value.unpriced) == (D("0.00072"), {"cached_input": 8_000})
+    finally:
+        disable_experimental_provider("ofox")
 
 
 def test_openai_fast_mode_is_the_priority_tier(catalog):

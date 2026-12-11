@@ -1,0 +1,549 @@
+{
+  "provider": "ofox",
+  "updated": "2026-12-11",
+  "levels": {
+    "published": "Stated in an official Ofox page, document or API.",
+    "provider_confirmed": "Confirmed directly by Ofox as the rate that currently applies, for this integration.",
+    "provider_confirmed_historical": "Confirmed by Ofox as the rate a stated route showed on a stated date (for example, for one replay). Ofox bills at the rate shown in the account at call time, so this says nothing about other accounts, dates, routes or models, and it does not count toward activation.",
+    "math_verified": "A deterministic test reproduces a hand calculation from the rate.",
+    "provider_published_billing": "A debit Ofox itself published; corroborating, but not observed by this project.",
+    "billing_verified": "An estimate from this library matched an actual debit observed by this project, within the debit's display precision (scripts/validate_ofox_billing.py)."
+  },
+  "activation": {
+    "rule": "ofox may become a stable (default) provider only when, for ofox/deepseek-v4.1-flash, the input, output and cached_input claims are applied in the catalog and each has provider_confirmed and billing_verified evidence. provider_confirmed_historical evidence (a rate confirmed for one date and route) does not count.",
+    "model": "ofox/deepseek-v4.1-flash",
+    "dimensions": [
+      "input",
+      "output",
+      "cached_input"
+    ],
+    "levels": [
+      "provider_confirmed",
+      "billing_verified"
+    ]
+  },
+  "sources": [
+    {
+      "id": "hosted-page",
+      "kind": "official_docs",
+      "url": "https://ofox.ai/hosted",
+      "retrieved": "2026-12-11",
+      "sha256": "20ec8a7c3ddd32128eaf4a784a82d2e4dae9d78127f2f83e88bdf1cec6994c26",
+      "summary": "Ofox Hosted offer page (page footer: last updated 2026-08-24). Lists uncached input and output for the five ofox/ models and states the rates exclude cache, tool calls and taxes, and that requests are billed at the rates shown in the account when the call is made."
+    },
+    {
+      "id": "llms-full",
+      "kind": "official_docs",
+      "url": "https://ofox.ai/llms-full.txt",
+      "retrieved": "2026-12-11",
+      "sha256": "09105aeed7087d3cb2058bd2f19a813ad42e1dd44bfd5904ca2689c739c15d9a",
+      "summary": "Machine-readable docs, prices 'as of 2026-12-11'. Per-model input, output, cache read and web search rates with list prices; 'Prices shown are the rate actually charged'. Parsed by openai_cost_calculator/sync/sources/ofox.py."
+    },
+    {
+      "id": "model-page-flash",
+      "kind": "official_docs",
+      "url": "https://ofox.ai/models/ofox/deepseek-v4.1-flash",
+      "retrieved": "2026-12-11",
+      "summary": "Model page: input $0.12/M, output $0.48/M, cache read $0.0024/M."
+    },
+    {
+      "id": "models-api",
+      "kind": "official_api",
+      "url": "https://api.ofox.ai/v1/models",
+      "retrieved": "2026-12-11",
+      "sha256": "dcf8316c80b9369c84398a10a83fe2e59b70d9885b6420a338a9aa5dcb85fc1a",
+      "summary": "Public models API. For ofox/ models its 'pricing' block holds the list (direct-developer) prices, e.g. 0.30/1.20/0.006 per 1M for ofox/deepseek-v4.1-flash, not the Hosted rates. Not used for pricing. Snapshot: audit/ofox/fixtures/models_api_ofox_2026-12-11.json."
+    },
+    {
+      "id": "caching-guide",
+      "kind": "official_docs",
+      "url": "https://ofox.ai/docs/develop/advanced/prompt-caching",
+      "retrieved": "2026-12-11",
+      "summary": "Says both that cached tokens 'are not charged again' and that they 'are billed at the lower cache read price'; caching is best-effort with a 5-10 minute TTL; some models charge a cache-write price above the input price."
+    },
+    {
+      "id": "ofox-published-ledger",
+      "kind": "official_docs",
+      "url": "https://ofox.ai/blog/deepseek-v4-1-flash-hosted-ledger/",
+      "retrieved": "2026-12-11",
+      "sha256": "9a07bc5e9af5fbc341b68750a7743c1726f56bd4dc9446cdf5f40428d33046bb",
+      "summary": "Ofox blog post (2026-12-11) with a reproduction bundle (sha256 is of https://assets.ofox.ai/blog/hosted-deepseek-flash-ledger.9a07bc5e.zip): two ofox/deepseek-v4.1-flash requests, their usage and Activity debits, reconciled by Ofox at $0.12 / $0.0024 cache read / $0.48. Facts transcribed in tests/fixtures/ofox/published_ledger_2026-12-11.json."
+    },
+    {
+      "id": "balance-api-docs",
+      "kind": "official_docs",
+      "url": "https://ofox.ai/docs/api/openapi/balance",
+      "retrieved": "2026-12-11",
+      "summary": "GET https://api.ofox.ai/v1/user/balance returns cumulative 'used' spend; the documented example shows 4 decimal places, so its resolution may be too coarse for single small requests."
+    },
+    {
+      "id": "ofox-correspondence",
+      "kind": "provider_correspondence",
+      "url": "",
+      "retrieved": "2026-12-11",
+      "summary": "Direct correspondence from Ofox: ofox/deepseek-v4.1-flash uncached input $0.12/M and output $0.48/M; cache read and cache write unverified; asked that the cached case stay pending before enabling Ofox by default."
+    },
+    {
+      "id": "ofox-correspondence-replay",
+      "kind": "provider_correspondence",
+      "url": "",
+      "retrieved": "2026-12-11",
+      "summary": "Ofox correspondence, 2026-12-11: confirmed that the production route ofox/deepseek-v4.1-flash showed USD 0.0024 per 1M cache-read tokens on 2026-12-11, and that the replay retry (19 uncached, 384 cached, 2,088 output) costs USD 0.0010054416 at 0.12 / 0.0024 / 0.48 before display rounding. The applicable rate is the one shown in the account at call time. Not verified by Ofox: the other four cache rates, separate cache writes, GLM/Kimi search fees, minimums, the billing rounding rule, a programmatic per-request debit or higher-precision balance endpoint, and whether /v1/models returns the applicable Hosted prices. No funded key is available."
+    }
+  ],
+  "claims": [
+    {
+      "model": "ofox/deepseek-v4.1-flash",
+      "dimension": "input",
+      "value": "0.12",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "model-page-flash",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [
+        {
+          "source": "ofox-correspondence",
+          "date": "2026-12-11"
+        }
+      ],
+      "math_verified": [
+        "tests/test_ofox.py::test_a_uncached_request",
+        "tests/test_ofox_confirmed_replay.py::test_independent_arithmetic_matches_the_expected_totals",
+        "tests/test_ofox_confirmed_replay.py::test_library_reproduces_the_replay_from_token_counts",
+        "tests/test_ofox_confirmed_replay.py::test_library_reproduces_the_replay_from_the_raw_response"
+      ],
+      "billing_verified": [],
+      "provider_published_billing": [
+        {
+          "source": "ofox-published-ledger",
+          "date": "2026-12-11",
+          "result": "uncached request: estimate 0.00043236 equals the Activity debit at 8 decimals"
+        }
+      ],
+      "provider_confirmed_historical": [
+        {
+          "source": "ofox-correspondence-replay",
+          "date": "2026-12-11",
+          "route": "ofox/deepseek-v4.1-flash",
+          "scope": "rate shown on the production Hosted route on 2026-12-11 (published replay)"
+        }
+      ]
+    },
+    {
+      "model": "ofox/deepseek-v4.1-flash",
+      "dimension": "output",
+      "value": "0.48",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "model-page-flash",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [
+        {
+          "source": "ofox-correspondence",
+          "date": "2026-12-11"
+        }
+      ],
+      "math_verified": [
+        "tests/test_ofox.py::test_a_uncached_request",
+        "tests/test_ofox_confirmed_replay.py::test_independent_arithmetic_matches_the_expected_totals",
+        "tests/test_ofox_confirmed_replay.py::test_library_reproduces_the_replay_from_token_counts",
+        "tests/test_ofox_confirmed_replay.py::test_library_reproduces_the_replay_from_the_raw_response"
+      ],
+      "billing_verified": [],
+      "provider_published_billing": [
+        {
+          "source": "ofox-published-ledger",
+          "date": "2026-12-11",
+          "result": "uncached request: estimate 0.00043236 equals the Activity debit at 8 decimals"
+        }
+      ],
+      "provider_confirmed_historical": [
+        {
+          "source": "ofox-correspondence-replay",
+          "date": "2026-12-11",
+          "route": "ofox/deepseek-v4.1-flash",
+          "scope": "rate shown on the production Hosted route on 2026-12-11 (published replay)"
+        }
+      ]
+    },
+    {
+      "model": "ofox/deepseek-v4.1-flash",
+      "dimension": "cached_input",
+      "value": "0.0024",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "model-page-flash",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_b_partially_cached_request_has_no_total_until_the_cache_rate_is_verified",
+        "tests/test_ofox.py::test_b_formula_once_a_cache_read_rate_is_known",
+        "tests/test_ofox_confirmed_replay.py::test_independent_arithmetic_matches_the_expected_totals",
+        "tests/test_ofox_confirmed_replay.py::test_library_reproduces_the_replay_from_token_counts",
+        "tests/test_ofox_confirmed_replay.py::test_library_reproduces_the_replay_from_the_raw_response"
+      ],
+      "billing_verified": [],
+      "provider_published_billing": [
+        {
+          "source": "ofox-published-ledger",
+          "date": "2026-12-11",
+          "result": "cached request (384 cached tokens): debit implies a cache-read rate in [0.00238, 0.00241] per 1M, consistent with 0.0024"
+        },
+        {
+          "source": "ofox-published-ledger",
+          "date": "2026-12-11",
+          "result": "cached request: 0.0010054416 at 0.12 / 0.0024 / 0.48 rounds to the Activity debit 0.00100544 (8 decimals)"
+        }
+      ],
+      "conflicts": [
+        "hosted-page excludes cache from its rates",
+        "caching-guide says cached tokens are 'not charged again'",
+        "models-api lists 0.006 (the list price)"
+      ],
+      "provider_confirmed_historical": [
+        {
+          "source": "ofox-correspondence-replay",
+          "date": "2026-12-11",
+          "route": "ofox/deepseek-v4.1-flash",
+          "scope": "rate shown on the production Hosted route on 2026-12-11 (published replay)"
+        }
+      ],
+      "notes": "Ofox confirmed 0.0024 only historically (2026-12-11, production route, one replay) and says the applicable rate is the one shown in the account at call time. The rate stays unpriced in the catalog; callers who see it in their account can supply it with rate_overrides."
+    },
+    {
+      "model": "ofox/deepseek-v4.1-flash",
+      "dimension": "cache_write",
+      "value": null,
+      "applied": false,
+      "published": [],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "notes": "No cache-write rate is published for ofox/ models; DeepSeek direct does not bill cache writes, but Ofox's caching guide says some models do. No usage field for cache writes was observed in Ofox responses. Ofox has not verified whether cache writes are billed separately (correspondence, 2026-12-11).",
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/deepseek-v4-pro",
+      "dimension": "input",
+      "value": "0.528",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/deepseek-v4-pro",
+      "dimension": "output",
+      "value": "1.584",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/deepseek-v4-pro",
+      "dimension": "cached_input",
+      "value": "0.0176",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/glm-5.3",
+      "dimension": "input",
+      "value": "0.56",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/glm-5.3",
+      "dimension": "output",
+      "value": "1.76",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/glm-5.3",
+      "dimension": "cached_input",
+      "value": "0.104",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/glm-5.3",
+      "dimension": "web_search",
+      "value": "0.01",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3",
+      "dimension": "input",
+      "value": "1.50",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3",
+      "dimension": "output",
+      "value": "7.50",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3",
+      "dimension": "cached_input",
+      "value": "0.15",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3",
+      "dimension": "web_search",
+      "value": "0.005",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3.1-pro",
+      "dimension": "input",
+      "value": "1.40",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3.1-pro",
+      "dimension": "output",
+      "value": "7.00",
+      "applied": true,
+      "published": [
+        {
+          "source": "hosted-page",
+          "date": "2026-12-11"
+        },
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [
+        "tests/test_ofox.py::test_all_five_hosted_models_are_priced"
+      ],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3.1-pro",
+      "dimension": "cached_input",
+      "value": "0.14",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    },
+    {
+      "model": "ofox/kimi-k3.1-pro",
+      "dimension": "web_search",
+      "value": "0.005",
+      "applied": false,
+      "published": [
+        {
+          "source": "llms-full",
+          "date": "2026-12-11"
+        }
+      ],
+      "provider_confirmed": [],
+      "math_verified": [],
+      "billing_verified": [],
+      "provider_confirmed_historical": []
+    }
+  ],
+  "open_questions": [
+    "Answered (historically): ofox/deepseek-v4.1-flash cache read was USD 0.0024 per 1M on the production route on 2026-12-11; the applicable rate is the one shown in the account at call time.",
+    "Not verifiable by Ofox at present: the cache-read rates of the other four ofox/ models; separate cache-write charges; GLM/Kimi web-search fees; minimum charges; the billing rounding rule; programmatic per-request debits or a higher-precision balance; whether /v1/models returns the applicable Hosted prices.",
+    "Open: is there a machine-readable surface or change notice for the rates an account sees, and which public surface (llms-full.txt, model pages, /hosted) is maintained as the reference for Hosted prices?",
+    "Open: is there an approved way to run a small funded reconciliation (no funded key is available as of 2026-12-11)?"
+  ]
+}

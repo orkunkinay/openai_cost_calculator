@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+### Added
+
+- **Ofox Hosted** (`provider="ofox"`) as an **experimental, opt-in** provider. It covers the
+  five `ofox/…` Hosted models, priced from OfoxAI's machine-readable documentation and
+  synced weekly. Uncached input and output are priced. Cache reads, cache writes and web
+  search are unverified, so requests that include them raise `UnpricedUsageError`. See
+  `docs/providers/ofox.md`.
+- `PriceSet.unpriced`: a rate known to be billed but not verified. It is distinct from an
+  explicit `0` and from an absent rate, and it never falls back to another rate. Usage that
+  includes one raises `UnpricedUsageError` (a `MissingRateError`), which carries the exact
+  subtotal of the priced dimensions and the unpriced quantities, never a total.
+- Experimental providers: `ProviderSpec(status="experimental", status_note=...)`,
+  `enable_experimental_provider()` / `disable_experimental_provider()`, the
+  `OPENAI_COST_CALCULATOR_EXPERIMENTAL_PROVIDERS` environment variable and
+  `ProviderNotEnabledError`. `list_providers(include_experimental=True)` lists them all.
+  Every `Cost` from an experimental provider carries its status note in `assumptions`.
+- `rate_overrides` and `rate_source` on `calculate_cost` and `estimate_response_cost`, and
+  `--rate DIMENSION=USD` / `--rate-source` on `pricing cost`: price a call with your account's
+  own rates (negotiated, account-specific, or a rate the catalog lists as unverified).
+  Overridden line items are marked `rate_origin="override"`, and `Cost.rate_overrides`,
+  `Cost.rate_source` and `assumptions` record what was replaced.
+- Ofox's confirmed 2026-12-11 replay of `ofox/deepseek-v4.1-flash` is a dated regression
+  fixture. It reproduces Ofox's published debits exactly; the cache-read rate stays unpriced
+  in the catalog because Ofox bills at the account's rate at call time.
+- Billing validation tooling: `scripts/billing_reconciliation.py` (provider-agnostic) and
+  `scripts/validate_ofox_billing.py`, plus an evidence register and methodology under
+  `audit/ofox/`.
+
+### Changed
+
+- `list_models()` and `compare_costs()` without an explicit provider list skip experimental
+  providers that are not enabled. Stable providers are unaffected.
+- `MissingRateError` messages name the location as `<model> on <provider>`.
+- `pricing cost` shows the exact total next to the 8-decimal display when they differ.
+- Pricing sync reports list unpriced dimensions for new models, and diffs show changes to
+  them.
+
+### Fixed
+
+- `data/gpt_pricing_data.csv` now carries the Gemini 4 Argon prices scheduled from
+  2026-12-01. Legacy clients were pricing it at the previous rates.
+
 ## 1.3.1
 
 ### Fixed

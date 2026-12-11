@@ -20,6 +20,7 @@ from openai_cost_calculator.catalog import (
     RequestConditions,
     Source,
     UnknownModelError,
+    UnpricedUsageError,
     Usage,
     UsageError,
     price_usage,
@@ -34,13 +35,14 @@ D = Decimal
 SOURCE = Source(id="docs", kind="official_docs", url="https://example.com/pricing")
 
 
-def _set(conditions=None, min_input_tokens=0, start=None, end=None, **rates):
+def _set(conditions=None, min_input_tokens=0, start=None, end=None, unpriced=(), **rates):
     return PriceSet(
         rates={k: D(v) for k, v in rates.items()},
         conditions=conditions or {},
         min_input_tokens=min_input_tokens,
         effective_from=start,
         effective_until=end,
+        unpriced=frozenset(unpriced),
     )
 
 
@@ -122,6 +124,76 @@ def test_missing_rate_without_safe_fallback_is_an_explicit_error():
         price_usage(Usage(input_audio_tokens=10), _set(input="1", output="1"), where="acme/m")
     with pytest.raises(MissingRateError, match="cache_write_1h"):
         price_usage(Usage(cache_write_1h_tokens=10), _set(input="1", output="1", cache_write="2"), where="acme/m")
+
+
+# --------------------------------------------------------------------------- unpriced (unknown) rates
+
+
+def test_unpriced_rate_is_distinct_from_zero_and_from_absent():
+    usage = Usage(input_tokens=1_000_000, cached_input_tokens=1_000_000)
+    # Absent: cache reads fall back to the input rate (a conservative upper bound).
+    assert price_usage(usage, _set(input="2", output="4"), where="t")[0] == D("4")
+    # Explicit zero: cache reads are free.
+    assert price_usage(usage, _set(input="2", cached_input="0", output="4"), where="t")[0] == D("2")
+    # Unpriced: the rate is unknown, so there is no total at all.
+    with pytest.raises(UnpricedUsageError):
+        price_usage(usage, _set(input="2", output="4", unpriced=["cached_input"]), where="t")
+
+
+def test_unpriced_error_reports_known_subtotal_without_presenting_it_as_a_total():
+    price_set = _set(input="0.12", output="0.48", unpriced=["cached_input", "cache_write"])
+    usage = Usage(input_tokens=2_000, cached_input_tokens=8_000, output_tokens=1_000)
+    with pytest.raises(UnpricedUsageError) as caught:
+        price_usage(usage, price_set, where="acme/m")
+    error = caught.value
+    assert isinstance(error, MissingRateError)  # existing handlers keep working
+    assert error.known_subtotal == D("0.00072")
+    assert error.unpriced == {"cached_input": 8_000}
+    assert [i.dimension for i in error.items] == ["input", "output"]
+    assert "8,000 cached_input tokens" in str(error) and "unverified" in str(error)
+    assert "acme/m" in str(error)
+
+
+def test_unpriced_dimension_with_zero_usage_does_not_block_pricing():
+    price_set = _set(input="0.12", output="0.48", unpriced=["cached_input"])
+    total, items = price_usage(Usage(input_tokens=10_000, output_tokens=1_000), price_set, where="t")
+    assert total == D("0.00168")
+    assert price_usage(Usage(), price_set, where="t") == (D(0), ())
+
+
+def test_unpriced_rate_is_never_replaced_through_a_fallback_chain():
+    # cache_write would normally fall back to input; an unpriced input stops it.
+    price_set = _set(output="4", cached_input="0.1", unpriced=["input"])
+    with pytest.raises(UnpricedUsageError) as caught:
+        price_usage(Usage(cache_write_tokens=10, output_tokens=1), price_set, where="t")
+    assert caught.value.unpriced == {"cache_write": 10}
+    # reasoning still falls back to the (priced) output rate.
+    assert price_usage(Usage(reasoning_tokens=1_000_000), price_set, where="t")[0] == D("4")
+
+
+def test_unpriced_dimensions_are_validated_and_round_trip():
+    validate_provider(_provider(_model("m", _set(input="1", output="2", unpriced=["cached_input"]))))
+    with pytest.raises(CatalogValidationError, match="unknown unpriced dimension"):
+        validate_provider(_provider(_model("m", _set(input="1", output="2", unpriced=["cache_read"]))))
+    with pytest.raises(CatalogValidationError, match="both priced and unpriced"):
+        validate_provider(_provider(_model("m", _set(input="1", cached_input="0.1", output="2", unpriced=["cached_input"]))))
+
+    data = _provider(_model("m", _set(input="1", output="2", unpriced=["cache_write", "cached_input"])))
+    text = dump_provider(data)
+    raw = json.loads(text)
+    assert raw["models"][0]["prices"][0]["unpriced"] == ["cached_input", "cache_write"]  # dimension order
+    assert provider_from_dict(raw) == data
+    assert dump_provider(provider_from_dict(raw)) == text
+    # Data without the key is unchanged (every existing catalog file).
+    assert "unpriced" not in json.loads(dump_provider(_provider(_model("m"))))["models"][0]["prices"][0]
+
+
+@pytest.mark.parametrize("bad", ["cached_input", [""], [1], ["cached_input", "cached_input"]])
+def test_malformed_unpriced_lists_are_rejected(bad):
+    raw = json.loads(dump_provider(_provider(_model("m"))))
+    raw["models"][0]["prices"][0]["unpriced"] = bad
+    with pytest.raises(CatalogValidationError):
+        provider_from_dict(raw)
 
 
 def test_cost_projects_onto_legacy_breakdown():
