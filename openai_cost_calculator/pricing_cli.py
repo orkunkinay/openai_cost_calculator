@@ -32,7 +32,7 @@ def add_pricing_parser(subparsers: argparse._SubParsersAction) -> None:
     sub = pricing.add_subparsers(dest="pricing_command", required=True)
 
     validate = sub.add_parser("validate", help="Validate the pricing catalog and legacy CSV")
-    validate.add_argument("--file", default=str(LEGACY_CSV), help="legacy pricing CSV to validate")
+    validate.add_argument("--file", help="legacy pricing CSV to validate (default: the repository copy, when present)")
     validate.add_argument("--data-dir", help="catalog directory (default: bundled data)")
 
     cost = sub.add_parser("cost", help="Price one request")
@@ -103,12 +103,17 @@ def _validate(args: argparse.Namespace) -> int:
     try:
         catalog = _catalog(args.data_dir)
         models = sum(len(data.models) for data in map(catalog.get, catalog.provider_ids()) if data)
-        rows = validate_pricing_file(args.file)
+        # The legacy CSV lives in the repository, not in installed packages.
+        csv_path = args.file or (str(LEGACY_CSV) if LEGACY_CSV.exists() else None)
+        rows = validate_pricing_file(csv_path) if csv_path else None
     except (OSError, ValueError, PricingError) as exc:
         print(f"pricing validation failed: {exc}", file=sys.stderr)
         return 1
     print(f"Pricing catalog valid: {models} models across {len(catalog.provider_ids())} providers")
-    print(f"Pricing data valid: {rows} model/date entries in {args.file}")
+    if csv_path is None:
+        print("Legacy CSV not present (installed package); pass --file to validate one")
+    else:
+        print(f"Pricing data valid: {rows} model/date entries in {csv_path}")
     return 0
 
 
