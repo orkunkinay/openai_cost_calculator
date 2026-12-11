@@ -166,6 +166,29 @@ estimate_response_cost(openai_response, provider="openai")
 estimate_response_cost(converse_response, provider="bedrock", model="anthropic.claude-haiku-4-5")
 ```
 
+### Your own rates
+
+The catalog holds each provider's published prices. If your account is billed differently
+(a negotiated discount, or a provider that bills "at the rate shown in your account"), or the
+catalog marks a rate as unverified, supply the rate for that call. Rates use the catalog's
+units: USD per 1M tokens, or per call for tool calls.
+
+```python
+cost = calculate_cost(
+    "openai", "gpt-4o-mini", input_tokens=1_000_000, output_tokens=1_000_000,
+    rate_overrides={"input": "0.10"}, rate_source="enterprise agreement 2026-12",
+)
+cost.total                                     # Decimal('0.70')
+[(i.dimension, i.rate_origin) for i in cost.items]
+# [('input', 'override'), ('output', 'catalog')]
+cost.rate_overrides, cost.rate_source          # ({'input': Decimal('0.10')}, 'enterprise agreement 2026-12')
+```
+
+The CLI equivalent is `--rate input=0.10 --rate-source "..."`. Overridden lines are marked,
+and the `Cost` records the rates and their source in `rate_overrides`, `rate_source` and
+`assumptions`, so a total built on your rates is never presented as a catalog price. Floats
+are rejected: pass a `str`, `int` or `Decimal`.
+
 ### Compare providers, inspect prices
 
 ```python
@@ -316,8 +339,9 @@ Claude Code and Codex status-line integrations are documented in
 
 ## Limitations
 
-- Prices are list prices. Negotiated discounts, credits, free tiers and invoicing rounding
-  are not modelled; subscription (OAuth) usage is an API-equivalent estimate.
+- Prices are list prices. Pass negotiated or account-specific rates with `rate_overrides`
+  ([Your own rates](#your-own-rates)). Credits, free tiers, minimum charges and invoicing
+  rounding are not modelled; subscription (OAuth) usage is an API-equivalent estimate.
 - Non-token billing (per image, per second of audio/video, per character, per page,
   provisioned throughput, storage) is out of scope and skipped by the parsers.
 - Free-quota tool fees (e.g. Gemini grounding after N free requests) are not modelled.
@@ -327,8 +351,8 @@ Claude Code and Codex status-line integrations are documented in
 - DeepSeek's off-peak calendar excludes Chinese public holidays (billed off-peak).
 - Cross-provider comparison relies on canonical ids, which are exact for first-party models
   (OpenAI, Anthropic, Google) and best-effort for open-weight models hosted by many providers.
-- Ofox Hosted (experimental) cannot price requests with cached tokens until Ofox confirms its
-  cache billing; only its `ofox/…` Hosted route is covered. See
+- Ofox Hosted (experimental) cannot total requests with cached tokens unless you supply your
+  account's cache-read rate; only its `ofox/…` Hosted route is covered. See
   [docs/providers/ofox.md](docs/providers/ofox.md#known-limitations).
 
 ---

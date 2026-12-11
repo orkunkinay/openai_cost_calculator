@@ -98,6 +98,27 @@ The dimension set is small and closed; each member was added because a provider 
 | `reasoning` | OpenRouter lists a model whose reasoning tokens cost differently from output |
 | `web_search`, `request` | Anthropic/OpenRouter per-call fees |
 
+### Caller-supplied rates (`rate_overrides`)
+
+The catalog records *published reference* prices. Some providers bill at a rate specific to
+the account (Ofox: "the rates shown in your Ofox account when you make the call"), and
+customers negotiate discounts. `calculate_cost(..., rate_overrides=..., rate_source=...)`
+covers both without touching the catalog:
+
+* The overrides are applied to the price set *after* selection, so tiers, regions and dates
+  still choose which catalog prices the overrides adjust.
+* An override also fills an unpriced dimension, and dimensions that fall back to an
+  overridden rate use it.
+* Provenance is explicit. Each `LineItem.rate_origin` is `"catalog"` or `"override"`;
+  `Cost.rate_overrides` and `Cost.rate_source` record the supplied rates; and an assumption
+  names what each override replaced (a catalog rate, an unverified rate, or no rate).
+  `source_url` and `verified_at` still describe the catalog rates.
+* Overrides are per call. Nothing is cached or written back, so the catalog stays the
+  auditable record of what providers publish.
+
+A full custom catalog (`catalog=`, or `--data-dir` on the CLI) remains the tool for
+replacing a whole provider's prices.
+
 ### Conditions (`PriceSet.conditions`)
 
 Three condition keys, each backed by a real variation:

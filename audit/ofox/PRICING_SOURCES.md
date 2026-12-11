@@ -15,7 +15,12 @@ All sources were retrieved on 2026-12-11. The structured form, with SHA-256 hash
 
 Bold rates are applied in the catalog. Cache writes are not published for any `ofox/` model
 and are unpriced. For `ofox/deepseek-v4.1-flash`, Ofox confirmed uncached input and output
-directly, and said that cache read and cache write are unverified.
+directly. On 2026-12-11 Ofox also confirmed, *historically*, that the production route showed a
+cache-read rate of $0.0024/M on that date for its published replay. Ofox stated that the
+applicable rate is the one shown in the account at call time. It has not verified the other
+models' cache rates, cache writes, web-search fees, minimum charges or the rounding rule. The
+cache-read rate therefore stays unpriced in the catalog, and callers can supply their account's
+rate with `rate_overrides`.
 
 ## Sources
 
@@ -53,12 +58,14 @@ it unchanged.
    tool that reads the models API would overstate Hosted costs by 2.5x.
 2. **Cache-read rate.** Three Ofox surfaces publish $0.0024/M: the model page,
    `llms-full.txt` and the blog ledger. The Hosted page excludes cache, the caching guide
-   says cached tokens are not charged again, and Ofox's direct correspondence says the rate is
-   unverified. Ofox's published debit for 384 cached tokens implies a rate in
-   [0.002383, 0.002409] per 1M ([results/published-ledger-2026-12-11.md](results/published-ledger-2026-12-11.md)).
-   That interval is consistent with $0.0024 and rules out zero, the uncached rate and the list
-   price. It is strong corroboration, but it is not provider confirmation and not an
-   independent observation, so the rate is still withheld.
+   says cached tokens are not charged again. Ofox's published debit for 384 cached tokens
+   implies a rate in [0.002383, 0.002409] per 1M
+   ([results/published-ledger-2026-12-11.md](results/published-ledger-2026-12-11.md)). That
+   interval is consistent with $0.0024 and rules out zero, the uncached rate and the list
+   price. Ofox then confirmed $0.0024 for that route and date (correspondence, 2026-12-11),
+   and the replay reproduces exactly: $0.0010054416, displayed as $0.00100544. That is a
+   confirmed *historical* rate. Ofox bills at the account's rate at call time, and no
+   independent live debit has been observed, so the rate is still not applied by default.
 3. **Effective dates.** The Hosted page footer says it was last updated 2026-08-24, while
    `llms-full.txt` states prices "as of 2026-12-11" and calls them "launch offers". Rates may
    change without notice; the weekly sync will report any change for review.

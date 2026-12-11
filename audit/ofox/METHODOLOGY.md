@@ -11,17 +11,19 @@ Each pricing claim (one rate, for one model and one dimension) is tracked separa
 | Level | Meaning | Ofox example |
 | --- | --- | --- |
 | `published` | Stated in an official page, document or API | $0.12/M input on ofox.ai/hosted |
-| `provider_confirmed` | Confirmed directly by the provider for this integration | Ofox's correspondence about `ofox/deepseek-v4.1-flash` input and output |
+| `provider_confirmed` | Confirmed directly by the provider as the rate that currently applies | Ofox's correspondence about `ofox/deepseek-v4.1-flash` input and output |
+| `provider_confirmed_historical` | Confirmed by the provider as the rate a stated route showed on a stated date; says nothing about other accounts, dates or models, and does not count toward activation | $0.0024/M cache read on the Flash production route, 2026-12-11 |
 | `math_verified` | A deterministic test reproduces a hand calculation from the rate | `tests/test_ofox.py::test_a_uncached_request` |
-| `billing_verified` | An estimate from this library matched a debit **this project observed**, within the debit's display precision | none yet |
 | `provider_published_billing` | A debit the provider itself published | Ofox's blog ledger, 2026-12-11 |
+| `billing_verified` | An estimate from this library matched a debit **this project observed**, within the debit's display precision | none yet |
 
 The levels answer different questions and do not substitute for one another:
 
 * A published rate can be the wrong rate. Ofox's models API publishes list prices that Ofox
   Hosted does not charge.
 * A confirmed rate can still be billed differently, for example with a minimum, rounding,
-  or an account-specific rate. Ofox's Hosted page says requests are billed "at the rates
+  or an account-specific rate. A rate confirmed for one date and route is history, not a
+  price list. Ofox's Hosted page says requests are billed "at the rates
   shown in your Ofox account".
 * A provider's own published debit is strong corroboration, but it was not observed
   independently.

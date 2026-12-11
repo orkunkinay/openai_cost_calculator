@@ -153,7 +153,10 @@ sets = present([price_set(rates, unpriced={"cached_input", "cache_write"})])
 An unpriced dimension behaves differently from an absent one. An absent `cached_input` falls
 back to the input rate. An unpriced one is never replaced, and usage that includes it raises
 `UnpricedUsageError`. That error carries the exact subtotal of the priced dimensions and the
-unpriced quantities, but never a total. It is also different from `0`, which means "free".
+unpriced quantities, but never a total. It is also different from `0`, which means "free". Callers who know the rate their account is
+billed at can still get a total with `rate_overrides`, which marks the result as built on their
+rate. Do not put a rate in the catalog because one customer's account, or one historical
+replay, showed it.
 
 Keep the withheld set in one documented constant in the parser (see `PENDING_VERIFICATION` in
 `sync/sources/ofox.py`). If the source publishes a figure you are withholding, report it with

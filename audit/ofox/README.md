@@ -1,9 +1,12 @@
 # Ofox Hosted billing audit
 
 Status on 2026-12-11: **experimental**. Uncached input and output rates are published by Ofox
-and confirmed by Ofox for `ofox/deepseek-v4.1-flash`. Cache-read and cache-write rates are
-**not confirmed**, so the library refuses to total any request with cached tokens. No estimate
-has yet been compared with a debit observed by this project.
+and confirmed by Ofox for `ofox/deepseek-v4.1-flash`. For cache reads, Ofox confirmed one
+historical rate: $0.0024/M on the production Flash route on 2026-12-11. Ofox bills at the
+rate shown in the account at call time. Cache-read rates are therefore not applied by default,
+and cache writes are unverified. The library refuses to total a request with cached tokens
+unless the caller supplies a rate with `rate_overrides`. No estimate has yet been compared with
+a debit observed by this project, and no funded key is available to do so.
 
 | File | What it is |
 | --- | --- |
