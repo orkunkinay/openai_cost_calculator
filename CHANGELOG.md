@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Ofox Hosted** (`provider="ofox"`) as an **experimental, opt-in** provider. It covers the
+  five `ofox/…` Hosted models, priced from OfoxAI's machine-readable documentation and
+  synced weekly. Uncached input and output are priced. Cache reads, cache writes and web
+  search are unverified, so requests that include them raise `UnpricedUsageError`. See
+  `docs/providers/ofox.md`.
+- `PriceSet.unpriced`: a rate known to be billed but not verified. It is distinct from an
+  explicit `0` and from an absent rate, and it never falls back to another rate. Usage that
+  includes one raises `UnpricedUsageError` (a `MissingRateError`), which carries the exact
+  subtotal of the priced dimensions and the unpriced quantities, never a total.
+- Experimental providers: `ProviderSpec(status="experimental", status_note=...)`,
+  `enable_experimental_provider()` / `disable_experimental_provider()`, the
+  `OPENAI_COST_CALCULATOR_EXPERIMENTAL_PROVIDERS` environment variable and
+  `ProviderNotEnabledError`. `list_providers(include_experimental=True)` lists them all.
+- Billing validation tooling: `scripts/billing_reconciliation.py` (provider-agnostic) and
+  `scripts/validate_ofox_billing.py`, plus an evidence register and methodology under
+  `audit/ofox/`.
+
+### Changed
+
+- `list_models()` and `compare_costs()` without an explicit provider list skip experimental
+  providers that are not enabled. Stable providers are unaffected.
+- `MissingRateError` messages name the location as `<model> on <provider>`.
+- Pricing sync reports list unpriced dimensions for new models, and diffs show changes to
+  them.
+
+### Fixed
+
+- `data/gpt_pricing_data.csv` now carries the Gemini 4 Argon prices scheduled from
+  2026-12-01. Legacy clients were pricing it at the previous rates.
+
 ## 1.3.1
 
 ### Fixed

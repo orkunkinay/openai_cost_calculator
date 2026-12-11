@@ -71,6 +71,23 @@ is ordinary input; reasoning tokens are output). Every other missing rate raises
 `MissingRateError` instead of guessing — pricing audio tokens at the text rate, for example,
 would silently under-count by ~10×.
 
+### Unknown is not zero, and not missing (`PriceSet.unpriced`)
+
+A rate can be in one of three states, and the catalog keeps them apart:
+
+| State | Data | Behaviour |
+| --- | --- | --- |
+| priced | `"rates": {"cached_input": "0.0024"}` (or `"0"` for free) | charged |
+| absent | not mentioned | fallback if the dimension has one, else `MissingRateError` |
+| **unpriced** | `"unpriced": ["cached_input"]` | billed, but the rate is unverified; never falls back; `UnpricedUsageError` |
+
+`UnpricedUsageError` (a `MissingRateError`) carries the exact `known_subtotal` of the priced
+dimensions and the `unpriced` quantities, so a caller can report an incomplete calculation
+explicitly. It is never returned as a `Cost`, so `cost.total` is always a complete amount.
+This was added for Ofox Hosted, which publishes uncached input and output rates while its
+cache billing is unconfirmed. The previous design would have charged cached tokens at the
+uncached rate and returned that as the total.
+
 The dimension set is small and closed; each member was added because a provider prices it:
 
 | Dimension | Why it exists |
@@ -105,7 +122,7 @@ explicit choice, or the provider's defaults with fallbacks (Bedrock: `global`, t
 `us-east-1`). Selection filters sets by effective date, ranks condition groups by preference,
 prefers specific groups over wildcards, raises on ties, then picks the highest long-context
 tier not above the request's input size. Defaults that affected the price are returned as
-human-readable `assumptions`. This single algorithm serves all thirteen providers.
+human-readable `assumptions`. This single algorithm serves every provider.
 
 ## Provider specs (`providers/`)
 
@@ -120,6 +137,7 @@ human-readable `assumptions`. This single algorithm serves all thirteen provider
 | `default_preferences` | DeepSeek | conservative (peak) when the time is unknown |
 | `service_tier_aliases` | OpenAI, Azure | "fast" is the renamed "priority" tier |
 | `strip_prefixes` | Gemini, Fireworks | `models/…`, `accounts/fireworks/models/…` |
+| `status`, `status_note` | Ofox | `experimental` providers are in the catalog but price nothing until the caller opts in (`ProviderNotEnabledError`); the note says what is unverified |
 
 Everything else (snapshot suffix stripping, `vendor/` namespaces, punctuation-insensitive
 matching, "did you mean" suggestions) is generic and lives in `generic_candidates` and
@@ -184,6 +202,13 @@ frozen dataclasses, and the facade is a module of functions.
   library. No headless browser, no third-party HTML dependency.
 * **Structural validation at load time.** Bundled data is validated on first use; a
   malformed file fails loudly rather than pricing silently wrong.
+* **Verification is tracked outside the pricing path.** The catalog records where a rate was
+  published (`sources`, `verified_at`) and whether it is known (`rates` vs `unpriced`).
+  Stronger evidence, such as confirmation by the provider or a match with an observed debit,
+  is tracked per claim in an evidence register (`audit/<provider>/evidence.json`). CI checks
+  the register against the catalog, and it gates promotion from experimental to stable. A
+  `Cost` is therefore always a *published-rate estimate*; the register says how far each
+  rate has been verified.
 * **Legacy three-bucket view is a projection.** `CostBreakdown` and the legacy CSV are views
   of the richer catalog; nothing is maintained twice. Before this change the Anthropic prices
   existed in two hand-maintained tables that had both drifted from Anthropic's published
@@ -198,7 +223,7 @@ openai_cost_calculator/
   legacy.py           catalog -> legacy CSV / three-bucket view
   pricing_cli.py      `openai-cost-calculator pricing ...`
   catalog/            domain model, validation, (de)serialization, lookup, selection, costing
-  providers/          ProviderSpec + registry of the 13 providers
+  providers/          ProviderSpec + registry of the providers (13 stable, Ofox experimental)
   sync/               base protocols, text helpers, diff, policy, runner, report, corroborate
   sync/sources/       one parser per upstream source
   data/pricing/       generated catalog (package data)

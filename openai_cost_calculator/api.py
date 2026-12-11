@@ -157,7 +157,7 @@ def calculate_cost(
         on=priced_on,
         provider=spec.id,
     )
-    total, items = price_usage(usage, selection.price_set, where=f"{spec.id}/{entry.id}")
+    total, items = price_usage(usage, selection.price_set, where=f"{entry.id} on {spec.id}")
 
     # A provider note ("us. profile billed at the us-east-1 rate") replaces the
     # generic "assumed region=..." message whenever that condition set the price.
