@@ -1,0 +1,64 @@
+{
+  "model": "ofox/deepseek-v4.1-flash",
+  "requests": [
+    {
+      "name": "first",
+      "returned_model": "ofox/deepseek-v4.1-flash",
+      "cache_hit": false,
+      "estimate": {
+        "exact": true,
+        "known_subtotal_usd": "0.00043236",
+        "unpriced": {}
+      },
+      "debit": {
+        "usd": "0.00043236",
+        "resolution": "1E-8",
+        "source": "Activity row"
+      },
+      "finding": {
+        "verdict": "match",
+        "explanation": "estimate 0.00043236 lies within the debit's display precision [0.000432355, 0.000432365] from Activity row",
+        "difference": "0E-8",
+        "dimension": null,
+        "rate_interval": null,
+        "candidates": {}
+      }
+    },
+    {
+      "name": "retry",
+      "returned_model": "ofox/deepseek-v4.1-flash",
+      "cache_hit": true,
+      "estimate": {
+        "exact": false,
+        "known_subtotal_usd": "0.00100452",
+        "unpriced": {
+          "cached_input": 384
+        }
+      },
+      "debit": {
+        "usd": "0.00100544",
+        "resolution": "1E-8",
+        "source": "Activity row"
+      },
+      "finding": {
+        "verdict": "implied_rate",
+        "explanation": "debit implies a cached_input rate in [0.00238281, 0.00240885] per 1,000,000 units over 384 units; consistent candidates: published, unconfirmed (0.0024)",
+        "difference": null,
+        "dimension": "cached_input",
+        "rate_interval": [
+          "0.002382812500000000000000000000",
+          "0.002408854166666666666666666667"
+        ],
+        "candidates": {
+          "zero (cache reads free)": false,
+          "uncached input rate (no cache discount)": false,
+          "published, unconfirmed (0.0024)": true,
+          "list price in the models API (0.006)": false
+        }
+      }
+    }
+  ],
+  "aggregate": null,
+  "unmatched_activity_rows": 0,
+  "cache_hits": 1
+}
