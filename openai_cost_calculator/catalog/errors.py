@@ -31,6 +31,19 @@ class UnknownProviderError(PricingError):
         super().__init__(f"unknown provider {provider!r}; supported providers: {', '.join(self.known)}")
 
 
+class ProviderNotEnabledError(PricingError):
+    """The provider is experimental and the caller has not opted in to it."""
+
+    def __init__(self, provider: str, display_name: str, reason: str, env_var: str) -> None:
+        self.provider = provider
+        self.reason = reason
+        super().__init__(
+            f"provider {provider!r} ({display_name}) is experimental and disabled by default: {reason} "
+            f"To price with it anyway, call openai_cost_calculator.enable_experimental_provider({provider!r}) "
+            f"or set {env_var}={provider}."
+        )
+
+
 class UnknownModelError(PricingError):
     def __init__(self, provider: str, model: str, suggestions: Sequence[str] = ()) -> None:
         self.provider = provider

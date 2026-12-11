@@ -23,6 +23,12 @@ from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 Preferences = Dict[str, Tuple[str, ...]]
 
+#: ``stable`` providers are priced by default.  ``experimental`` providers are
+#: in the catalog (validated, synced, tested) but price nothing until a caller
+#: opts in, because some part of their billing is not verified yet; their spec
+#: says what (:attr:`ProviderSpec.status_note`).
+PROVIDER_STATUSES: Tuple[str, ...] = ("stable", "experimental")
+
 _SNAPSHOT_SUFFIXES = (
     re.compile(r"@(?:\d{8}|\d{3}|latest|default)$"),  # vertex: claude-x@20250929, gemini@001
     re.compile(r"-v\d+(?::\d+)?$"),  # bedrock: -v1:0 / -v1
@@ -103,6 +109,20 @@ class ProviderSpec:
     #: (Vertex: ``us-central1`` falls back to the "regional" price).
     expand_region: Optional[Callable[[str], Tuple[str, ...]]] = None
     notes: str = ""
+    #: One of :data:`PROVIDER_STATUSES`.
+    status: str = "stable"
+    #: Why the provider is not stable yet, and where the evidence lives.
+    status_note: str = ""
+
+    def __post_init__(self) -> None:
+        if self.status not in PROVIDER_STATUSES:
+            raise ValueError(f"provider {self.id!r}: status must be one of {PROVIDER_STATUSES}")
+        if self.status != "stable" and not self.status_note:
+            raise ValueError(f"provider {self.id!r}: a {self.status} provider must explain why in status_note")
+
+    @property
+    def experimental(self) -> bool:
+        return self.status == "experimental"
 
     def regions_for(self, region: str) -> Tuple[str, ...]:
         return self.expand_region(region) if self.expand_region is not None else (region,)

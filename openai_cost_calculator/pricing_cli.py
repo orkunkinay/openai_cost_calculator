@@ -178,14 +178,18 @@ def _models(args: argparse.Namespace) -> int:
 def _providers(args: argparse.Namespace) -> int:
     from .api import list_providers
     from .catalog import bundled_catalog
+    from .providers import EXPERIMENTAL_PROVIDERS_ENV, is_provider_enabled
 
     catalog = bundled_catalog()
-    for spec in list_providers():
+    for spec in list_providers(include_experimental=True):
         data = catalog.get(spec.id)
         count = len(data.models) if data else 0
         verified = data.verified_at.isoformat() if data and data.verified_at else "never"
         aliases = f" (aliases: {', '.join(spec.aliases)})" if spec.aliases else ""
         print(f"{spec.id:<11} {count:>4} models, verified {verified}  {spec.display_name}{aliases}")
+        if spec.experimental:
+            state = "enabled" if is_provider_enabled(spec.id) else f"disabled; enable with {EXPERIMENTAL_PROVIDERS_ENV}"
+            print(f"{'':<11} experimental ({state}): {spec.status_note}")
     return 0
 
 

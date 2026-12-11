@@ -33,7 +33,7 @@ from .catalog import (
     select_price_set,
 )
 from .catalog.errors import UnknownProviderError
-from .providers import ProviderSpec, get_provider, iter_providers
+from .providers import ProviderSpec, get_provider, is_provider_enabled, iter_providers, require_enabled
 from .usage import extract_usage
 
 When = Union[datetime, date, None]
@@ -63,7 +63,7 @@ def resolve_model(provider: str, model: str, *, catalog: Optional[PricingCatalog
     """Resolve ``(provider, model)`` to the catalog offering that prices it."""
     if not isinstance(model, str) or not model.strip():
         raise PricingError("model must be a non-empty string")
-    spec = get_provider(provider)
+    spec = require_enabled(get_provider(provider))
     cat = _catalog(catalog)
     data = _provider_data(spec, cat)
     hints = spec.hints(model)
@@ -182,16 +182,34 @@ def calculate_cost(
     )
 
 
-def list_providers() -> Tuple[ProviderSpec, ...]:
-    return tuple(iter_providers())
+def list_providers(*, include_experimental: bool = False) -> Tuple[ProviderSpec, ...]:
+    """Supported providers.  Experimental ones are listed only once enabled,
+    or with ``include_experimental=True``."""
+    return tuple(s for s in iter_providers() if include_experimental or is_provider_enabled(s.id))
+
+
+def _default_provider_ids(cat: PricingCatalog) -> List[str]:
+    """Catalog providers that apply when the caller names none (enabled ones only)."""
+    return [pid for pid in cat.provider_ids() if _enabled_or_unregistered(pid)]
+
+
+def _enabled_or_unregistered(provider_id: str) -> bool:
+    try:
+        return is_provider_enabled(provider_id)
+    except UnknownProviderError:  # custom catalogs may hold unregistered providers
+        return True
 
 
 def list_models(
     provider: Optional[str] = None, *, catalog: Optional[PricingCatalog] = None
 ) -> List[Tuple[str, ModelPricing]]:
-    """``(provider_id, model)`` pairs, optionally for one provider."""
+    """``(provider_id, model)`` pairs, optionally for one provider.
+
+    Without ``provider``, experimental providers that are not enabled are
+    left out; naming one lists its models (listing prices nothing).
+    """
     cat = _catalog(catalog)
-    ids: Iterable[str] = [get_provider(provider).id] if provider else cat.provider_ids()
+    ids: Iterable[str] = [get_provider(provider).id] if provider else _default_provider_ids(cat)
     pairs: List[Tuple[str, ModelPricing]] = []
     for pid in ids:
         data = cat.get(pid)
@@ -212,10 +230,11 @@ def compare_costs(
 
     ``model`` is typically a canonical id such as ``"anthropic/claude-sonnet-4-5"``
     or ``"meta-llama/llama-3.3-70b-instruct"``.  Providers that do not offer the
-    model (or cannot price this usage) are skipped.  Results are cheapest first.
+    model (or cannot price this usage) are skipped, as are experimental
+    providers that are not enabled.  Results are cheapest first.
     """
     cat = _catalog(catalog)
-    names = providers if providers is not None else cat.provider_ids()
+    names = providers if providers is not None else _default_provider_ids(cat)
     results: List[Cost] = []
     for name in names:
         try:

@@ -54,6 +54,7 @@ from .catalog import (
     PricingCatalog,
     PricingError,
     PricingUnavailableError,
+    ProviderNotEnabledError,
     UnknownModelError,
     UnknownProviderError,
     UnpricedUsageError,
@@ -69,6 +70,7 @@ from .pricing import (
     refresh_pricing,
     set_offline_mode,
 )
+from .providers import disable_experimental_provider, enable_experimental_provider
 from .tracker import CallRecord, CostTracker, Turn
 from .types import CostBreakdown
 from .usage import extract_usage
@@ -82,6 +84,8 @@ __all__ = [
     "get_model_pricing",
     "list_models",
     "list_providers",
+    "enable_experimental_provider",
+    "disable_experimental_provider",
     "Cost",
     "LineItem",
     "PricingCatalog",
@@ -91,6 +95,7 @@ __all__ = [
     "UnknownModelError",
     "AmbiguousModelError",
     "PricingUnavailableError",
+    "ProviderNotEnabledError",
     "MissingRateError",
     "UnpricedUsageError",
     "UsageError",
