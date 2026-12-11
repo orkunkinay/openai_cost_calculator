@@ -54,7 +54,7 @@ Price token counts:
 ```python
 cost = occ.calculate_cost("ofox", "ofox/deepseek-v4.1-flash", input_tokens=10_000, output_tokens=1_000)
 cost.total          # Decimal('0.00168'): 10,000 x $0.12/M + 1,000 x $0.48/M
-cost.by_dimension() # {'input': Decimal('0.00120'), 'output': Decimal('0.00048')}
+cost.by_dimension() # {'input': Decimal('0.0012'), 'output': Decimal('0.00048')}
 cost.assumptions    # ("Ofox Hosted (OfoxAI) is an experimental provider: ...",)
 ```
 
