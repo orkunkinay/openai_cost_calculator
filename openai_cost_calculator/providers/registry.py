@@ -233,9 +233,12 @@ PROVIDERS: Tuple[ProviderSpec, ...] = (
         notes="Prices the ofox/... Hosted route only; Ofox Standard model ids are not covered.",
         status="experimental",
         status_note=(
-            "Ofox has not yet confirmed its cache-read and cache-write billing, so requests with cached "
-            "tokens cannot be priced (UnpricedUsageError), and no estimate has been reconciled with an "
-            "Ofox invoice by this project. See docs/providers/ofox.md."
+            "Ofox bills at the rates shown in the account at call time. Uncached input and output use "
+            "Ofox's published rates; cache reads, cache writes and web search are unverified, so usage "
+            "that includes them raises UnpricedUsageError unless you pass your account's rate with "
+            "rate_overrides. No minimum charge or billing rounding is applied (Ofox publishes neither), "
+            "and no estimate has been reconciled with a debit observed by this project. "
+            "See docs/providers/ofox.md."
         ),
     ),
 )

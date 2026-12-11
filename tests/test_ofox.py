@@ -268,7 +268,7 @@ def test_deepseek_direct_pricing_is_untouched_and_does_not_resolve_hosted_ids():
 
 def test_ofox_is_disabled_by_default(monkeypatch):
     occ.disable_experimental_provider("ofox")
-    with pytest.raises(ProviderNotEnabledError, match="cache-read and cache-write billing"):
+    with pytest.raises(ProviderNotEnabledError, match="cache writes and web search are unverified"):
         _cost(input_tokens=1)
     with pytest.raises(ProviderNotEnabledError):
         estimate_response_cost(_response(1, 1), provider="ofox", at=AT)

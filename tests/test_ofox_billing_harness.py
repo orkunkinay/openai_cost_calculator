@@ -251,7 +251,10 @@ def test_reconcile_exit_status_flags_discrepancies(tmp_path):
          "returned_model": "ofox/deepseek-v4.1-flash", "usage": _usage(6_000, 40)}]}  # fmt: skip
     (tmp_path / "run.json").write_text(json.dumps(results))
     (tmp_path / "a.csv").write_text("model,uncached_input,cache_read,output,actual_usd\nm,6000,0,40,0.00080000\n")
-    assert harness.main(["reconcile", "--results", str(tmp_path / "run.json"), "--activity-csv", str(tmp_path / "a.csv")]) == 1
+    assert (
+        harness.main(["reconcile", "--results", str(tmp_path / "run.json"), "--activity-csv", str(tmp_path / "a.csv")])
+        == 1
+    )
 
 
 # --------------------------------------------------------------------------- evidence register
@@ -261,7 +264,7 @@ def test_register_sources_and_claims_are_well_formed():
     source_ids = {s["id"] for s in EVIDENCE["sources"]}
     assert len(source_ids) == len(EVIDENCE["sources"])
     for claim in EVIDENCE["claims"]:
-        for level in ("published", "provider_confirmed", "provider_published_billing"):
+        for level in ("published", "provider_confirmed", "provider_confirmed_historical", "provider_published_billing"):
             for item in claim.get(level, []):
                 assert item["source"] in source_ids, (claim["model"], claim["dimension"], item)
         for test_id in claim.get("math_verified", []):
@@ -299,9 +302,17 @@ def test_activation_rule_is_enforced():
 
 
 def test_cached_billing_is_still_pending():
-    """Documents today's state; update together with evidence.json when Ofox confirms."""
+    """Documents today's state; update together with evidence.json when the evidence changes.
+
+    Ofox confirmed the Flash cache-read rate only historically (one route, one date); the
+    applicable rate is the one shown in the account at call time. That is recorded, but it
+    neither applies the rate to the catalog nor counts toward activation.
+    """
     claim = next(
         c for c in EVIDENCE["claims"] if (c["model"], c["dimension"]) == ("ofox/deepseek-v4.1-flash", "cached_input")
     )
     assert not claim["applied"] and not claim["provider_confirmed"] and not claim["billing_verified"]
+    (historical,) = claim["provider_confirmed_historical"]
+    assert (historical["date"], historical["route"]) == ("2026-12-11", "ofox/deepseek-v4.1-flash")
+    assert "provider_confirmed_historical" not in EVIDENCE["activation"]["levels"]
     assert get_provider("ofox").experimental
