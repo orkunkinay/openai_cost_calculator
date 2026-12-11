@@ -9,7 +9,11 @@ dimension the provider reported).
 
 from __future__ import annotations
 
-from typing import Iterable, Sequence
+from decimal import Decimal
+from typing import TYPE_CHECKING, Iterable, Mapping, Sequence, Tuple
+
+if TYPE_CHECKING:  # pragma: no cover
+    from .costing import LineItem
 
 
 class PricingError(ValueError):
@@ -52,6 +56,33 @@ class PricingUnavailableError(PricingError):
 
 class MissingRateError(PricingError):
     """Usage includes a dimension the resolved price set does not price."""
+
+
+class UnpricedUsageError(MissingRateError):
+    """Usage includes a dimension whose rate is known to be billed but unverified.
+
+    No accurate total exists, so none is returned.  The error carries what *is*
+    known, for callers that want to report it explicitly as incomplete:
+
+    * ``known_subtotal`` - the exact cost of the priced dimensions only.  With
+      non-negative rates it is a lower bound on the true cost, not an estimate
+      of it;
+    * ``items`` - the priced line items making up ``known_subtotal``;
+    * ``unpriced`` - each unpriced dimension and its quantity.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        known_subtotal: Decimal,
+        items: Tuple["LineItem", ...],
+        unpriced: Mapping[str, int],
+    ) -> None:
+        super().__init__(message)
+        self.known_subtotal = known_subtotal
+        self.items = items
+        self.unpriced = dict(unpriced)
 
 
 class UsageError(PricingError):

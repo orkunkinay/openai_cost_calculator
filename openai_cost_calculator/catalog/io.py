@@ -29,6 +29,10 @@ GENERATED_NOTICE = (
 _DIMENSION_ORDER = {name: index for index, name in enumerate(DIMENSIONS)}
 
 
+def _dimension_rank(name: str) -> int:
+    return _DIMENSION_ORDER.get(name, len(_DIMENSION_ORDER))
+
+
 def format_decimal(value: Decimal) -> str:
     """Render a Decimal as a plain, minimal string (``Decimal('2.50')`` -> ``'2.5'``)."""
     text = format(value.normalize(), "f")
@@ -65,19 +69,25 @@ def _require(mapping: Mapping[str, Any], key: str, kind: type, where: str) -> An
 def _parse_price_set(raw: Any, where: str) -> PriceSet:
     if not isinstance(raw, dict):
         raise CatalogValidationError(f"{where}: price set must be an object")
-    unknown = set(raw) - {"rates", "conditions", "min_input_tokens", "effective_from", "effective_until"}
+    unknown = set(raw) - {"rates", "unpriced", "conditions", "min_input_tokens", "effective_from", "effective_until"}
     if unknown:
         raise CatalogValidationError(f"{where}: unknown price-set keys {sorted(unknown)}")
     rates_raw = _require(raw, "rates", dict, where)
     conditions = raw.get("conditions") or {}
     if not isinstance(conditions, dict):
         raise CatalogValidationError(f"{where}: 'conditions' must be an object")
+    unpriced = raw.get("unpriced") or []
+    if not isinstance(unpriced, list) or not all(isinstance(d, str) and d for d in unpriced):
+        raise CatalogValidationError(f"{where}: 'unpriced' must be a list of dimension names")
+    if len(set(unpriced)) != len(unpriced):
+        raise CatalogValidationError(f"{where}: 'unpriced' lists a dimension twice")
     return PriceSet(
         rates={str(k): _parse_decimal(v, f"{where}.rates.{k}") for k, v in rates_raw.items()},
         conditions={str(k): v for k, v in conditions.items()},
         min_input_tokens=raw.get("min_input_tokens", 0),
         effective_from=_parse_date(raw.get("effective_from"), where),
         effective_until=_parse_date(raw.get("effective_until"), where),
+        unpriced=frozenset(unpriced),
     )
 
 
@@ -157,9 +167,10 @@ def _price_set_to_dict(price_set: PriceSet) -> Dict[str, Any]:
     if price_set.effective_until is not None:
         out["effective_until"] = price_set.effective_until.isoformat()
     out["rates"] = {
-        name: format_decimal(price_set.rates[name])
-        for name in sorted(price_set.rates, key=lambda n: _DIMENSION_ORDER.get(n, len(_DIMENSION_ORDER)))
+        name: format_decimal(price_set.rates[name]) for name in sorted(price_set.rates, key=_dimension_rank)
     }
+    if price_set.unpriced:
+        out["unpriced"] = sorted(price_set.unpriced, key=_dimension_rank)
     return out
 
 

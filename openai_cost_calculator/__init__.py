@@ -56,6 +56,7 @@ from .catalog import (
     PricingUnavailableError,
     UnknownModelError,
     UnknownProviderError,
+    UnpricedUsageError,
     Usage,
     UsageError,
 )
@@ -91,6 +92,7 @@ __all__ = [
     "AmbiguousModelError",
     "PricingUnavailableError",
     "MissingRateError",
+    "UnpricedUsageError",
     "UsageError",
     # original OpenAI-response API (unchanged)
     "estimate_cost",

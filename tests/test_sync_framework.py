@@ -84,6 +84,28 @@ def test_maintainer_can_accept_held_changes_but_not_invalid_data_or_removals():
     assert any("accepted by maintainer" in n for d in outcome.applied for n in d.notes)
 
 
+def test_activating_a_withheld_rate_is_reported_as_a_change():
+    """Moving a dimension out of ``unpriced`` must show up in the diff, never silently."""
+    pending = ModelPricing(
+        id="a",
+        prices=(PriceSet(rates={"input": D("1"), "output": D("2")}, unpriced=frozenset({"cached_input"})),),
+        source="acme-api",
+    )
+    confirmed = ModelPricing(
+        id="a",
+        prices=(PriceSet(rates={"input": D("1"), "cached_input": D("0.1"), "output": D("2")}),),
+        source="acme-api",
+    )
+    outcome = _sync(SourceResult([confirmed]), _current(pending))
+    (decision,) = outcome.decisions
+    assert decision.apply
+    assert [str(c) for c in decision.diff.rate_changes] == ["standard: cached_input (none) -> 0.1"]
+    assert decision.diff.metadata_changes == ("standard: unpriced ['cached_input'] -> []",)
+    # Withholding a rate again is a change too.
+    outcome = _sync(SourceResult([pending]), _current(confirmed))
+    assert outcome.decisions[0].diff.metadata_changes == ("standard: unpriced [] -> ['cached_input']",)
+
+
 def test_removed_models_are_kept_and_reported():
     outcome = _sync(SourceResult([_m("a"), _m("b"), _m("c")]), _current(_m("a"), _m("b"), _m("c"), _m("gone")))
     assert [d.diff.model_id for d in outcome.needs_review] == ["gone"]

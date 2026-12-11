@@ -17,6 +17,7 @@ from .errors import (
     PricingUnavailableError,
     UnknownModelError,
     UnknownProviderError,
+    UnpricedUsageError,
     UsageError,
 )
 from .model import (
@@ -51,6 +52,7 @@ __all__ = [
     "Source",
     "UnknownModelError",
     "UnknownProviderError",
+    "UnpricedUsageError",
     "Usage",
     "UsageError",
     "bundled_catalog",
