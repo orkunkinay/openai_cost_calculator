@@ -16,6 +16,7 @@ from .deepseek import DeepSeekSource
 from .gemini import GeminiSource
 from .hosts import FireworksSource, GroqSource, TogetherSource
 from .mistral import MistralSource
+from .ofox import OfoxSource
 from .openai import OpenAISource
 from .openrouter import OpenRouterSource
 from .vertex import VertexSource
@@ -36,6 +37,7 @@ def all_sources() -> List[PricingSource]:
         FireworksSource(),
         DeepInfraSource(),
         MistralSource(),
+        OfoxSource(),
     ]
 
 

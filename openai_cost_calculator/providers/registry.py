@@ -222,6 +222,22 @@ PROVIDERS: Tuple[ProviderSpec, ...] = (
         pricing_url="https://mistral.ai/pricing/api/",
         aliases=("mistral-ai", "mistralai"),
     ),
+    ProviderSpec(
+        id="ofox",
+        display_name="Ofox Hosted (OfoxAI)",
+        pricing_url="https://ofox.ai/hosted",
+        aliases=("ofoxai", "ofox-ai", "ofox-hosted"),
+        # Only the ``ofox/`` Hosted route is in the catalog.  Its ids never
+        # match Ofox Standard ids (``deepseek/...``) or bare upstream names,
+        # which bill at different rates, so no identifier hook is needed.
+        notes="Prices the ofox/... Hosted route only; Ofox Standard model ids are not covered.",
+        status="experimental",
+        status_note=(
+            "Ofox has not yet confirmed its cache-read and cache-write billing, so requests with cached "
+            "tokens cannot be priced (UnpricedUsageError), and no estimate has been reconciled with an "
+            "Ofox invoice by this project. See docs/providers/ofox.md."
+        ),
+    ),
 )
 
 _BY_ID: Dict[str, ProviderSpec] = {spec.id: spec for spec in PROVIDERS}
