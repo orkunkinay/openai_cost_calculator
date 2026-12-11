@@ -46,6 +46,15 @@ def add_pricing_parser(subparsers: argparse._SubParsersAction) -> None:
     cost.add_argument("--service-tier")
     cost.add_argument("--region")
     cost.add_argument("--period")
+    cost.add_argument(
+        "--rate",
+        action="append",
+        default=[],
+        metavar="DIMENSION=USD",
+        help="use this rate instead of the catalog's, e.g. the rate shown in your account "
+        "(cached_input=0.0024, USD per 1M tokens); repeatable",
+    )
+    cost.add_argument("--rate-source", help="where the --rate values come from (recorded in the output)")
     cost.add_argument("--json", action="store_true")
 
     models = sub.add_parser("models", help="List priced models")
@@ -122,6 +131,13 @@ def _cost(args: argparse.Namespace) -> int:
     from .catalog import PricingError
     from .catalog.io import format_decimal
 
+    overrides = {}
+    for spec in args.rate:
+        dimension, sep, value = spec.partition("=")
+        if not sep or not dimension.strip():
+            print(f"error: --rate expects DIMENSION=USD, got {spec!r}", file=sys.stderr)
+            return 2
+        overrides[dimension.strip()] = value.strip()
     try:
         cost = calculate_cost(
             args.provider,
@@ -134,6 +150,8 @@ def _cost(args: argparse.Namespace) -> int:
             service_tier=args.service_tier,
             region=args.region,
             period=args.period,
+            rate_overrides=overrides or None,
+            rate_source=args.rate_source,
         )
     except PricingError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -148,6 +166,8 @@ def _cost(args: argparse.Namespace) -> int:
                     "conditions": dict(cost.conditions),
                     "items": {i.dimension: format_decimal(i.cost) for i in cost.items},
                     "assumptions": list(cost.assumptions),
+                    "rate_overrides": {k: format_decimal(v) for k, v in cost.rate_overrides.items()},
+                    "rate_source": cost.rate_source,
                     "source": cost.source_url,
                     "verified_at": cost.verified_at.isoformat() if cost.verified_at else None,
                 },
@@ -155,11 +175,13 @@ def _cost(args: argparse.Namespace) -> int:
             )
         )
         return 0
-    print(f"{cost.provider} / {cost.resolved_model}: ${cost.rounded(8)}")
+    exact = "" if cost.rounded(8) == cost.total else f" (exactly ${format_decimal(cost.total)})"
+    print(f"{cost.provider} / {cost.resolved_model}: ${cost.rounded(8)}{exact}")
     for item in cost.items:
+        origin = "  [your rate]" if item.rate_origin == "override" else ""
         print(
             f"  {item.dimension:<18} {item.quantity:>12,} x "
-            f"${format_decimal(item.unit_price)}/{item.unit} = ${format_decimal(item.cost)}"
+            f"${format_decimal(item.unit_price)}/{item.unit} = ${format_decimal(item.cost)}{origin}"
         )
     conditions = ", ".join(f"{k}={v}" for k, v in cost.conditions.items())
     print(f"  conditions: {conditions}")

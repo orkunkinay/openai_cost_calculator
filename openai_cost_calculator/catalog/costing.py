@@ -114,6 +114,9 @@ class LineItem:
     unit_price: Decimal
     unit: str
     cost: Decimal
+    #: ``"catalog"``, or ``"override"`` when the caller supplied the rate
+    #: (``rate_overrides``), e.g. the rate shown in their provider account.
+    rate_origin: str = "catalog"
 
 
 @dataclass(frozen=True)
@@ -133,6 +136,10 @@ class Cost:
     source_url: Optional[str] = None
     verified_at: Optional[date] = None
     assumptions: Tuple[str, ...] = ()
+    #: Rates the caller supplied (``rate_overrides``) in place of the catalog's,
+    #: and where they came from.  Empty when every rate is from the catalog.
+    rate_overrides: Mapping[str, Decimal] = field(default_factory=dict)
+    rate_source: Optional[str] = None
 
     def by_dimension(self) -> Dict[str, Decimal]:
         return {item.dimension: item.cost for item in self.items}
@@ -227,7 +234,9 @@ def price_usage(usage: Usage, price_set: PriceSet, *, where: str) -> Tuple[Decim
         described = ", ".join(_quantity_label(d, q) for d, q in unpriced.items())
         raise UnpricedUsageError(
             f"{where}: cannot price {described}: the rate is unverified, so no accurate total exists. "
-            f"The priced dimensions alone come to ${format(total, 'f')}, which excludes them.",
+            f"The priced dimensions alone come to ${format(total, 'f')}, which excludes them. "
+            "If you know the rate that applies to your account, pass it with rate_overrides "
+            "(--rate on the command line).",
             known_subtotal=total,
             items=tuple(items),
             unpriced=unpriced,
