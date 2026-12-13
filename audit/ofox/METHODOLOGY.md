@@ -62,7 +62,10 @@ The levels answer different questions and do not substitute for one another:
    * compare at the debit's display precision; for incomplete estimates, solve for the
      interval of the unknown rate and test candidate rates against it.
 6. **Ask the provider** about every discrepancy and every unpriced dimension. Record the
-   answers as `provider_confirmed`.
+   answers as `provider_confirmed`, or as `provider_confirmed_historical` when they cover only
+   one date or route. For Ofox, send each discrepancy with the model ID, date, token counts by
+   unit and the displayed amount. Never send customer details or keys. The `reconcile`
+   report's rows contain exactly these fields.
 
 ## Activation
 

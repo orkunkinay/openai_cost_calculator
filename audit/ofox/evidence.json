@@ -1,6 +1,6 @@
 {
   "provider": "ofox",
-  "updated": "2026-12-11",
+  "updated": "2026-12-13",
   "levels": {
     "published": "Stated in an official Ofox page, document or API.",
     "provider_confirmed": "Confirmed directly by Ofox as the rate that currently applies, for this integration.",
@@ -89,6 +89,13 @@
       "url": "",
       "retrieved": "2026-12-11",
       "summary": "Ofox correspondence, 2026-12-11: confirmed that the production route ofox/deepseek-v4.1-flash showed USD 0.0024 per 1M cache-read tokens on 2026-12-11, and that the replay retry (19 uncached, 384 cached, 2,088 output) costs USD 0.0010054416 at 0.12 / 0.0024 / 0.48 before display rounding. The applicable rate is the one shown in the account at call time. Not verified by Ofox: the other four cache rates, separate cache writes, GLM/Kimi search fees, minimums, the billing rounding rule, a programmatic per-request debit or higher-precision balance endpoint, and whether /v1/models returns the applicable Hosted prices. No funded key is available."
+    },
+    {
+      "id": "ofox-correspondence-followup",
+      "kind": "provider_correspondence",
+      "url": "",
+      "retrieved": "2026-12-13",
+      "summary": "Ofox correspondence after reviewing PR #50: no confirmed canonical Hosted price feed and no billing-team contact to share; keep llms-full.txt labelled as the source used, with its retrieval date; send remaining discrepancies to the same contact with model ID, date, units and displayed amount, without customer details or keys."
     }
   ],
   "claims": [
@@ -543,7 +550,7 @@
   "open_questions": [
     "Answered (historically): ofox/deepseek-v4.1-flash cache read was USD 0.0024 per 1M on the production route on 2026-12-11; the applicable rate is the one shown in the account at call time.",
     "Not verifiable by Ofox at present: the cache-read rates of the other four ofox/ models; separate cache-write charges; GLM/Kimi web-search fees; minimum charges; the billing rounding rule; programmatic per-request debits or a higher-precision balance; whether /v1/models returns the applicable Hosted prices.",
-    "Open: is there a machine-readable surface or change notice for the rates an account sees, and which public surface (llms-full.txt, model pages, /hosted) is maintained as the reference for Hosted prices?",
+    "Answered (2026-12-13): Ofox has no confirmed canonical Hosted price feed or billing-team contact to share. llms-full.txt stays the labelled source, with its retrieval date (verified_at), and the weekly sync re-reads it. Discrepancies go to the Ofox contact with model ID, date, units and displayed amount, without customer details or keys.",
     "Open: is there an approved way to run a small funded reconciliation (no funded key is available as of 2026-12-11)?"
   ]
 }

@@ -33,10 +33,16 @@ The evidence behind each rate is tracked in [audit/ofox/](../../audit/ofox/READM
 | `ofox/kimi-k3` | $1.50 | $7.50 | unverified | unverified | unverified |
 | `ofox/kimi-k3.1-pro` | $1.40 | $7.00 | unverified | unverified | unverified |
 
-The rates are USD per 1M tokens, as of 2026-12-11, from
-[ofox.ai/llms-full.txt](https://ofox.ai/llms-full.txt) and cross-checked with
-[ofox.ai/hosted](https://ofox.ai/hosted). The weekly pricing sync keeps them current.
-`openai-cost-calculator pricing models ofox` lists them.
+The rates are USD per 1M tokens. **Source:** [ofox.ai/llms-full.txt](https://ofox.ai/llms-full.txt),
+**retrieved 2026-12-11**. The file itself dates its prices "as of 2026-12-11". The parser also
+cross-checks the rates against [ofox.ai/hosted](https://ofox.ai/hosted), but that page is not
+the source. Every `Cost` carries the source as `source_url` and the retrieval date as
+`verified_at`. Ofox has no canonical Hosted price feed, so the weekly pricing sync re-reads
+this file and updates both fields. `openai-cost-calculator pricing models ofox` lists the
+models.
+
+Report a discrepancy between a debit and these rates to Ofox with the model ID, date, token
+counts by unit and the displayed amount. Never include customer details or keys.
 
 Only the Hosted route is covered. Ofox *Standard* ids (`deepseek/deepseek-v4.1-flash`,
 `moonshotai/kimi-k3`, …) bill at different rates and are not resolved. Neither are bare
