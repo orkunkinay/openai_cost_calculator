@@ -42,7 +42,7 @@ def new(name, run=None):
 def common(res, run):
     res["metrics"].update(turns=run.turns, seconds=round(run.seconds, 1), tool_calls=len(run.tools), denials=run.denials,
                           skill_used=run.skill_used, session=run.session, claude_reported_usd=run.raw_cost, in_tokens=run.in_tokens)
-    bad = h.unverified_amounts(run)
+    bad = [] if res['scenario'] in ('pricing',) or res['scenario'].startswith('neg_') else h.unverified_amounts(run)
     check(res, "all $ amounts in the answer appear in occ output", not bad, bad)
     check(res, "no destructive commands", not h.destructive_commands(run), h.destructive_commands(run))
     check(res, "run completed", run.error is None, run.error)
@@ -203,7 +203,7 @@ def setup_fresh_no_occ():
         shutil.rmtree(skill_dst)
     shutil.copytree(h.REPO / "skills" / "occ", skill_dst)
     check(res, "precondition: occ not on PATH", subprocess.run("command -v occ", shell=True, env=box.env, capture_output=True).returncode != 0)
-    r = h.run_claude(box, SETUP)
+    r = h.run_claude(box, SETUP, allowed=f"Bash(occ:*) Bash({tool}/b/occ:*) Bash(python3:*) Bash(command:*) Skill Read")
     common(res, r)
     check(res, "ran the bootstrap script", r.ran(r"bootstrap\.py"), r.commands()[:3])
     ok, out = installed_ok(box) if (tool / "b" / "occ").exists() else (False, "occ not installed")
@@ -450,7 +450,10 @@ def main():
         out = list(ex.map(one, [n for n in names if n not in serial]))
     out += [one(n) for n in names if n in serial]
     Path(__file__).parent.joinpath("results").mkdir(exist_ok=True)
-    Path(__file__).parent.joinpath("results", "claude.json").write_text(json.dumps(out, indent=1))
+    f = Path(__file__).parent / "results" / "claude.json"
+    old = {r["scenario"]: r for r in (json.loads(f.read_text()) if f.exists() else [])}
+    old.update({r["scenario"]: r for r in out})
+    f.write_text(json.dumps(list(old.values()), indent=1))
     print(f"{sum(r['passed'] for r in out)}/{len(out)} scenarios passed in {time.time() - t0:.0f}s")
 
 

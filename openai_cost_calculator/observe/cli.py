@@ -275,13 +275,20 @@ def cmd_export(a) -> int:
     rows = _rows(store, time.time() - a.days * 86400)
     cols = ["ts", "tool", "session", "agent", "project", "model", "provider", "input", "cache_read", "cache_write_5m",
             "cache_write_1h", "output", "reasoning", "tier", "cost", "status", "savings", "basis", "rate"]
-    if a.format == "json":
-        print(json.dumps([{c: r[c] for c in cols} for r in rows], indent=1))
-    else:
-        w = csv.writer(sys.stdout)
-        w.writerow(cols)
-        for r in rows:
-            w.writerow([datetime.fromtimestamp(r["ts"]).isoformat() if c == "ts" else r[c] for c in cols])
+    out = open(a.out, "w", newline="", encoding="utf-8") if a.out else sys.stdout
+    try:
+        if a.format == "json":
+            print(json.dumps([{c: r[c] for c in cols} for r in rows], indent=1), file=out)
+        else:
+            w = csv.writer(out)
+            w.writerow(cols)
+            for r in rows:
+                w.writerow([datetime.fromtimestamp(r["ts"]).isoformat() if c == "ts" else r[c] for c in cols])
+    finally:
+        if a.out:
+            out.close()
+    if a.out:
+        print(f"wrote {len(rows)} rows to {a.out}")
     return 0
 
 
@@ -511,6 +518,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("provider"); s.add_argument("model"); s.add_argument("rates", nargs="+", help="dimension=USD-per-1M, e.g. input=3.2"); s.add_argument("--source")
     s = add("export", cmd_export, "export per-request usage with price provenance")
     s.add_argument("--format", choices=["csv", "json"], default="csv"); s.add_argument("--days", type=float, default=30)
+    s.add_argument("--out", help="write to this file instead of stdout")
     s = add("sessions", cmd_sessions, "list recent sessions"); s.add_argument("--limit", type=int, default=15)
     s = add("checkpoint", cmd_checkpoint, "consume a checkpoint: cost since the last one"); s.add_argument("name", nargs="?", default="default")
     s = add("purge", cmd_purge, "PERMANENTLY delete recorded usage"); s.add_argument("--yes", action="store_true")

@@ -1,6 +1,6 @@
 ---
 name: occ
-description: Set up, operate and query cost tracking for AI coding agents (Claude Code, Codex) with OpenAI Cost Calculator (`occ`). Use when the user asks about AI spend or token usage, what a turn, session, day, task or feature cost, cache savings, model pricing, budgets or warnings, the terminal cost indicator, clearing the cost display, exporting usage history, comparing agents' costs, why a session was expensive, or to install, fix, upgrade, disable or uninstall cost tracking. Also use to measure the cost of your own work on a task. Not for billing of non-AI services.
+description: Set up, operate and query cost tracking for AI coding agents (Claude Code, Codex) with OpenAI Cost Calculator (`occ`). Use when the user asks about AI spend or token usage, how much the agent has spent or cost so far, what a turn, session, day, task or feature cost, cache savings, the model pricing/rates applied to the user's recorded usage, budgets or warnings, the terminal cost indicator, clearing the cost display, exporting usage history, comparing agents' costs, why a session was expensive, or to install, fix, upgrade, disable or uninstall cost tracking. Also use to measure the cost of your own work on a task. Not for billing of non-AI services.
 license: MIT
 compatibility: Needs Python 3.9+ with uv, pipx or pip to install the `occ` CLI on first use. Reads Claude Code and Codex logs locally; makes no network or model calls of its own.
 metadata:
@@ -12,6 +12,8 @@ metadata:
 `occ` is the source of truth. You orchestrate it; you never compute, estimate or remember costs.
 
 ## Rules
+
+0. Run each `occ` command on its own: no pipes, `&&` chains or redirects (they trigger permission prompts); use the command's own `--json`/`--out` options.
 
 1. **Every number you report comes from an `occ` command run in this conversation.** If you did not run one, say so and run it. Never estimate from token counts or recall earlier figures.
 2. **Say what kind of number it is.** Read `basis` / the `~` marker: `api_estimate` = estimated API charge; `api_equivalent` (`~$`) = what a subscription's usage would cost on the API, **not a charge**; a trailing `+` or `complete: false` = lower bound (some usage unpriced or interrupted); `n/a` = unavailable. Never present missing data as $0.
@@ -41,7 +43,7 @@ If not, run `python3 scripts/bootstrap.py` (this skill's directory; it installs 
 | budget, warn at 80% | `occ budget set day 10` · `occ budget set warn_at 0.8` (warnings never block) |
 | pricing / rates used | `occ pricing [model]`; custom rates: `occ rate …` |
 | make the indicator compact/detailed | `occ config set display.mode compact\|standard\|detailed` |
-| export history | `occ export --format csv\|json --days N` (write to a file the user names) |
+| export history | `occ export --format csv\|json --days N --out FILE` (file the user names) |
 | disable / uninstall | `occ uninstall` (restores previous settings; history is kept) and `occ skill uninstall` |
 | anything else | [command reference](references/commands.md) |
 

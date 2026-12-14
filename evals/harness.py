@@ -108,7 +108,7 @@ def run_claude(box: Box, prompt: str, *, model: str = "haiku", cwd: Optional[Pat
         cmd += ["--resume", resume]
     cmd += extra or []
     t0 = time.time()
-    proc = subprocess.run(cmd, cwd=cwd or box.proj, env=box.env, capture_output=True, text=True, timeout=timeout)
+    proc = subprocess.run(cmd, cwd=cwd or box.proj, env=box.env, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
     run = Run("claude", prompt, seconds=time.time() - t0)
     for line in proc.stdout.splitlines():
         try:
@@ -149,7 +149,7 @@ def run_claude(box: Box, prompt: str, *, model: str = "haiku", cwd: Optional[Pat
 def run_codex(box: Box, prompt: str, *, cwd: Optional[Path] = None, timeout: int = 400) -> Run:
     cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write", "-C", str(cwd or box.proj), prompt]
     t0 = time.time()
-    proc = subprocess.run(cmd, cwd=cwd or box.proj, env=box.env, capture_output=True, text=True, timeout=timeout)
+    proc = subprocess.run(cmd, cwd=cwd or box.proj, env=box.env, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
     run = Run("codex", prompt, seconds=time.time() - t0)
     for line in proc.stdout.splitlines():
         try:

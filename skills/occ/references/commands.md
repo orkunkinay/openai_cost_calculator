@@ -57,7 +57,7 @@ occ explain [-h] [--session SESSION] [--json]
 export per-request usage with price provenance
 
 ```
-occ export [-h] [--format {csv,json}] [--days DAYS]
+occ export [-h] [--format {csv,json}] [--days DAYS] [--out OUT]
 ```
 
 ## `occ history`
