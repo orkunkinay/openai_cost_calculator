@@ -251,3 +251,19 @@ openai_cost_calculator/
   estimate.py, pricing.py, core.py, parser.py, types.py, tracker.py   original API
   anthropic/, proxy/, adapters/                                       integrations
 ```
+
+## Observability layer (`observe/`)
+
+A read-only consumer of the pricing engine; it adds no prices. Details in
+[OBSERVABILITY.md](OBSERVABILITY.md).
+
+* `sources.py` parses Claude Code transcripts and Codex rollouts incrementally (byte offsets, streamed
+  in chunks) into `UsageEvent`s with disjoint token buckets, the same convention `calculate_cost` uses.
+* `pricing.py` calls `calculate_cost` once for the real usage and once for the same tokens uncached
+  (net cache savings), and stores the unit prices, source URL and assumptions with the request.
+* `store.py` is a WAL SQLite ledger: one row per request keyed by a stable identity (dedupe), price
+  snapshots, turn boundaries, clear-window markers, checkpoints and diagnostics. Sums are exact
+  (integer picodollars next to the `Decimal` text).
+* `snapshot.py` / `render.py` build and format the status line; `mcp.py` serves it to Codex, `cli.py`
+  to Claude Code and the shell. `install.py` makes reversible config edits; `doctor.py` audits them.
+* The proxy and its ledger (`proxy/`) are independent: use them where logs are insufficient.
