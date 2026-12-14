@@ -33,27 +33,45 @@ def _int(value: Any) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
 
 
-def read_lines(path: Path, offset: int) -> tuple[list[str], int]:
-    """Complete lines after ``offset`` and the new offset (partial tail excluded)."""
+CHUNK_LINES = 4000
+
+
+def iter_chunks(path: Path, offset: int):
+    """Yield ``(lines, end_offset)`` chunks of complete lines after ``offset`` without
+    loading the file into memory.  A partial last line is left for the next read."""
     if path.suffix == ".zst":
         if offset:
-            return [], offset
+            return
         try:
-            raw = subprocess.run(["zstd", "-dc", str(path)], capture_output=True, timeout=30, check=True).stdout
-        except (OSError, subprocess.SubprocessError):
-            return [], 0
-        size = path.stat().st_size
-        return raw.decode("utf-8", "replace").splitlines(), size
+            proc = subprocess.Popen(["zstd", "-dc", str(path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        except OSError:
+            return
+        buf: list[str] = []
+        for raw in proc.stdout:  # type: ignore[union-attr]
+            buf.append(raw.decode("utf-8", "replace"))
+            if len(buf) >= CHUNK_LINES:
+                yield buf, 0
+                buf = []
+        proc.wait()
+        if proc.returncode == 0:
+            yield buf, path.stat().st_size
+        return
     try:
-        with path.open("rb") as handle:
-            handle.seek(offset)
-            data = handle.read()
+        handle = path.open("rb")
     except OSError:
-        return [], offset
-    end = data.rfind(b"\n") + 1
-    if end <= 0:
-        return [], offset
-    return data[:end].decode("utf-8", "replace").splitlines(), offset + end
+        return
+    with handle:
+        handle.seek(offset)
+        pos, buf = offset, []
+        for raw in handle:
+            if not raw.endswith(b"\n"):
+                break  # partial tail
+            pos += len(raw)
+            buf.append(raw.decode("utf-8", "replace"))
+            if len(buf) >= CHUNK_LINES:
+                yield buf, pos
+                buf = []
+        yield buf, pos
 
 
 # --- Claude Code ------------------------------------------------------------
@@ -278,3 +296,16 @@ def iter_codex_files(since: float = 0.0, include_archived: bool = True) -> Itera
                         yield p
                 except OSError:
                     pass
+
+
+def iter_codex_recent(days: int = 2) -> Iterator[Path]:
+    """Rollouts under today's and the previous days' date folders only (cheap enough to poll)."""
+    from datetime import date, timedelta
+
+    base = codex_root() / "sessions"
+    today = date.today()
+    for i in range(days):
+        d = today - timedelta(days=i)
+        folder = base / f"{d.year:04d}" / f"{d.month:02d}" / f"{d.day:02d}"
+        if folder.is_dir():
+            yield from folder.glob("rollout-*.jsonl")

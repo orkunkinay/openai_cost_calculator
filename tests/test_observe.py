@@ -272,3 +272,15 @@ def test_request_without_usage_marks_cost_as_lower_bound(store, tmp_path):
     assert snap.unanswered == 1
     line = render(snap, CFG, "standard", color=False)
     assert line.split(" · ")[0].endswith("+") and "1 interrupted" in line
+
+
+def test_large_logs_are_streamed_in_chunks_and_partial_tail_is_kept(store, tmp_path, monkeypatch):
+    from openai_cost_calculator.observe import sources
+
+    monkeypatch.setattr(sources, "CHUNK_LINES", 3)
+    p = tmp_path / "a.jsonl"
+    lines = [cc_assistant(f"m{i}", 5, ts=f"2026-12-01T10:00:{i:02d}Z") for i in range(10)]
+    p.write_text("\n".join(lines) + "\n" + cc_assistant("m99", 5)[:30])
+    store.ingest_file(p, make_basis_for())
+    assert store.totals().events == 10
+    assert store.totals().cost == sum((Decimal(r[0]) for r in store.db.execute("SELECT cost FROM events")), Decimal(0))

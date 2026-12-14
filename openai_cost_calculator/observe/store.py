@@ -23,14 +23,22 @@ from .events import RequestSeen, TurnStart, UsageEvent
 from .pricing import price_event
 from .sources import (
     PARSER_VERSION,
+    iter_chunks,
     claude_root,
     iter_claude_files,
     iter_codex_files,
+    iter_codex_recent,
     parser_for,
-    read_lines,
 )
 
 SCHEMA = 1
+
+
+PICO = 10**12  # integer units of 1e-12 USD: exact enough for any per-token price, summable in SQL
+
+
+def pico(value: Any) -> Optional[int]:
+    return None if value is None else int((Decimal(str(value)) * PICO).to_integral_value())
 
 
 def default_db_path() -> Path:
@@ -87,7 +95,7 @@ class Store:
               input INTEGER NOT NULL, cache_read INTEGER NOT NULL, cache_write_5m INTEGER NOT NULL,
               cache_write_1h INTEGER NOT NULL, output INTEGER NOT NULL, reasoning INTEGER NOT NULL,
               tier TEXT, cost TEXT, status TEXT NOT NULL, savings TEXT, rate TEXT NOT NULL,
-              basis TEXT NOT NULL, source TEXT, priced_at REAL NOT NULL, ref TEXT);
+              basis TEXT NOT NULL, source TEXT, priced_at REAL NOT NULL, ref TEXT, cost_pico INTEGER, savings_pico INTEGER);
             CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, session TEXT NOT NULL, ts REAL NOT NULL, model TEXT);
             CREATE INDEX IF NOT EXISTS ev_session_ts ON events(session, ts);
             CREATE INDEX IF NOT EXISTS ev_ts ON events(ts);
@@ -103,13 +111,23 @@ class Store:
               code TEXT NOT NULL, message TEXT NOT NULL);
             """
         )
-        if "ref" not in {r[1] for r in self.db.execute("PRAGMA table_info(events)")}:
-            self.db.execute("ALTER TABLE events ADD COLUMN ref TEXT")
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(events)")}
+        for col, typ in (("ref", "TEXT"), ("cost_pico", "INTEGER"), ("savings_pico", "INTEGER")):
+            if col not in cols:
+                self.db.execute(f"ALTER TABLE events ADD COLUMN {col} {typ}")
+                if col == "cost_pico":
+                    self._backfill_pico()
         self.db.execute("CREATE INDEX IF NOT EXISTS ev_ref ON events(ref)")
         self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema', ?)", (str(SCHEMA),))
         if self.meta("parser") != PARSER_VERSION:
             self.rescan()
             self.set_meta("parser", PARSER_VERSION)
+
+    def _backfill_pico(self) -> None:
+        self.db.execute("BEGIN IMMEDIATE")
+        for key, cost, sav in self.db.execute("SELECT key, cost, savings FROM events").fetchall():
+            self.db.execute("UPDATE events SET cost_pico=?, savings_pico=? WHERE key=?", (pico(cost), pico(sav), key))
+        self.db.execute("COMMIT")
 
     def rescan(self) -> None:
         """Forget read positions and turn boundaries so logs are re-parsed; events are kept (keys dedupe)."""
@@ -147,12 +165,13 @@ class Store:
             offset, state = 0, {}
         if row and size == row["size"] and path.suffix != ".zst":
             return 0
-        lines, new_offset = read_lines(path, offset)
-        events, turns, seen = parse(lines, key, state)
-        n = self._write(events, turns, basis_for, overrides, seen)
-        self.db.execute(
-            "INSERT OR REPLACE INTO sources VALUES(?,?,?,?)", (key, new_offset, size, json.dumps(state))
-        )
+        n = 0
+        new_offset = offset
+        for lines, end in iter_chunks(path, offset):
+            events, turns, seen = parse(lines, key, state)
+            n += self._write(events, turns, basis_for, overrides, seen)
+            new_offset = end
+        self.db.execute("INSERT OR REPLACE INTO sources VALUES(?,?,?,?)", (key, new_offset, size, json.dumps(state)))
         return n
 
     def _write(self, events: list[UsageEvent], turns: list[TurnStart], basis_for: Any, overrides: Any, seen: Optional[list[RequestSeen]] = None) -> int:
@@ -173,13 +192,15 @@ class Store:
                 ov = overrides.get(e.provider, e.model) if overrides else (None, None)
                 p = price_event(e, *ov) if ov and ov[0] else price_event(e)
                 self.db.execute(
-                    "INSERT OR REPLACE INTO events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT OR REPLACE INTO events(key,tool,session,agent,project,ts,model,provider,input,cache_read,cache_write_5m,"
+                    "cache_write_1h,output,reasoning,tier,cost,status,savings,rate,basis,source,priced_at,ref,cost_pico,savings_pico) "
+                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (
                         e.key, e.tool, e.session, e.agent, e.project, e.ts, e.model, e.provider, e.input,
                         e.cache_read, e.cache_write_5m, e.cache_write_1h, e.output, e.reasoning, e.tier,
                         None if p["cost"] is None else str(p["cost"]), p["status"],
                         None if p["savings"] is None else str(p["savings"]), p["rate"],
-                        basis_for(e), e.source, time.time(), e.ref,
+                        basis_for(e), e.source, time.time(), e.ref, pico(p["cost"]), pico(p["savings"]),
                     ),
                 )
                 n += 1
@@ -207,7 +228,7 @@ class Store:
 
     def codex_refresh_recent(self, basis_for: Any, overrides: Any = None, max_age: float = 3 * 86400) -> int:
         n = 0
-        for p in iter_codex_files(time.time() - max_age, include_archived=False):
+        for p in iter_codex_recent(max(1, int(max_age // 86400))):
             try:
                 n += self.ingest_file(p, basis_for, overrides)
             except Exception as exc:
@@ -234,25 +255,15 @@ class Store:
 
     # --- queries ------------------------------------------------------------
     def totals(self, where: str = "1=1", args: tuple = ()) -> Totals:
-        t = Totals()
-        for r in self.db.execute(f"SELECT * FROM events WHERE {where}", args):
-            t.events += 1
-            t.input += r["input"]
-            t.cache_read += r["cache_read"]
-            t.cache_write += r["cache_write_5m"] + r["cache_write_1h"]
-            t.output += r["output"]
-            if r["cost"] is None:
-                t.unpriced += 1
-            else:
-                c = Decimal(r["cost"])
-                t.cost += c
-                t.models[r["model"]] = t.models.get(r["model"], Decimal("0")) + c
-                if r["status"] == "custom":
-                    t.custom += 1
-            if r["savings"] is not None:
-                t.savings += Decimal(r["savings"])
-            if r["basis"] == "api_equivalent":
-                t.api_equivalent += 1
+        """Aggregate in SQL (one pass, no rows into Python)."""
+        r = self.db.execute(
+            "SELECT COUNT(*), COALESCE(SUM(cost IS NULL),0), COALESCE(SUM(status='custom'),0), COALESCE(SUM(input),0),"
+            " COALESCE(SUM(cache_read),0), COALESCE(SUM(cache_write_5m+cache_write_1h),0), COALESCE(SUM(output),0),"
+            " COALESCE(SUM(cost_pico),0), COALESCE(SUM(savings_pico),0), COALESCE(SUM(basis='api_equivalent'),0)"
+            f" FROM events WHERE {where}", args).fetchone()
+        t = Totals(cost=Decimal(r[7]) / PICO, events=r[0], unpriced=r[1], custom=r[2], input=r[3], cache_read=r[4], cache_write=r[5], output=r[6], savings=Decimal(r[8]) / PICO, api_equivalent=r[9])
+        for model, c in self.db.execute(f"SELECT model, SUM(cost_pico) FROM events WHERE {where} AND cost IS NOT NULL GROUP BY model", args):
+            t.models[model] = Decimal(c) / PICO
         return t
 
     GRACE = 120.0  # a request younger than this may simply still be streaming
@@ -283,8 +294,9 @@ class Store:
                            r["agent"], r["project"], r["tier"], r["source"])
             ov = overrides.get(e.provider, e.model) if overrides else (None, None)
             p = price_event(e, *ov) if ov and ov[0] else price_event(e)
-            self.db.execute("UPDATE events SET cost=?,status=?,savings=?,rate=?,priced_at=? WHERE key=?",
+            self.db.execute("UPDATE events SET cost=?,status=?,savings=?,rate=?,priced_at=?,cost_pico=?,savings_pico=? WHERE key=?",
                             (None if p["cost"] is None else str(p["cost"]), p["status"],
-                             None if p["savings"] is None else str(p["savings"]), p["rate"], time.time(), e.key))
+                             None if p["savings"] is None else str(p["savings"]), p["rate"], time.time(),
+                             pico(p["cost"]), pico(p["savings"]), e.key))
             n += 1
         return n

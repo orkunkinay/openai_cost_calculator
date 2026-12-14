@@ -31,7 +31,19 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Tuple
 
-import requests
+
+
+class _LazyRequests:
+    """Import ``requests`` on first use: it costs ~70 ms and only the optional remote
+    price refresh needs it.  Attribute assignment (as tests do) still works."""
+
+    def __getattr__(self, name):
+        import requests as _requests
+
+        return getattr(_requests, name)
+
+
+requests = _LazyRequests()
 
 logger = logging.getLogger(__name__)
 
