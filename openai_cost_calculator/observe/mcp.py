@@ -74,6 +74,7 @@ class Provider:
         self.cfg_at = time.time()
         self.store = Store()
         self.basis = make_basis_for()
+        self.last_state: Any = None  # Codex sends the thread snapshot only on resource reads
 
     def _refresh(self) -> None:
         if time.time() - self.cfg_at > 5:
@@ -81,15 +82,16 @@ class Provider:
         self.store.codex_refresh_recent(self.basis, Overrides(self.cfg.get("rates", {})), max_age=2 * 86400)
 
     def session_for(self, tid: Optional[str], cwd: Optional[str]) -> Optional[str]:
-        if tid:
+        if tid:  # an identified thread is never guessed: no usage yet means "waiting", not "someone else's cost"
             row = self.store.db.execute("SELECT session FROM events WHERE session=? OR source LIKE ? LIMIT 1", (tid, f"%{tid}%")).fetchone()
-            if row:
-                return row[0]
+            return row[0] if row else None
         q = "SELECT session FROM events WHERE tool='codex' " + ("AND project=? " if cwd else "") + "ORDER BY ts DESC LIMIT 1"
         row = self.store.db.execute(q, (cwd,) if cwd else ()).fetchone()
         return row[0] if row else None
 
     def line(self, state: Any) -> Optional[str]:
+        if state is not None:
+            self.last_state = state
         self._refresh()
         tid, cwd = thread_from_state(state)
         session = self.session_for(tid, cwd)
@@ -101,10 +103,12 @@ class Provider:
     def tool(self, name: str, state: Any = None) -> str:
         if name == "cost_clear":
             self._refresh()
-            tid, cwd = thread_from_state(state)
+            tid, cwd = thread_from_state(state if state is not None else self.last_state)
+            if not tid:
+                return "Cannot tell which thread this is yet (no status line read happened); nothing was cleared. Use `occ clear` in a shell."
             session = self.session_for(tid, cwd)
             if not session:
-                return "No Codex session found to clear."
+                return "This thread has no recorded usage yet; nothing to clear."
             self.store.clear(session, "mcp")
             return f"New measurement window started for {session[:8]}. History is untouched."
         return self.line(state) or ""

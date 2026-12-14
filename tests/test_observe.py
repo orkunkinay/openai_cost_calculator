@@ -225,3 +225,23 @@ def test_invalid_existing_config_stops_install(homes):
     (homes / "claude" / "settings.json").write_text("{not json")
     assert inst.install("claude") == 1
     assert (homes / "claude" / "settings.json").read_text() == "{not json"
+
+
+# --- Codex provider ---------------------------------------------------------------
+
+
+def test_mcp_clear_never_targets_a_thread_it_has_not_identified(homes, monkeypatch):
+    from openai_cost_calculator.observe.mcp import STATE_KEY, Provider, handle
+
+    monkeypatch.setenv("CODEX_HOME", str(homes / "codex"))
+    p = Provider()
+    ingest(p.store, homes / "rollout-a.jsonl", codex_lines([(100, 0, 5)]))  # someone else's thread "t1"
+    assert "nothing was cleared" in p.tool("cost_clear", None)
+    assert p.store.db.execute("SELECT COUNT(*) FROM windows").fetchone()[0] == 0
+    state = {"thread": {"id": "other-thread", "workspace": {"cwd": "/p"}}}
+    assert "waiting" in p.line(state)  # identified but no usage yet: not t1's cost
+    assert "no recorded usage" in p.tool("cost_clear", None)
+    assert p.store.db.execute("SELECT COUNT(*) FROM windows").fetchone()[0] == 0
+    assert "$" in p.line({"thread": {"id": "t1"}})
+    assert "New measurement window" in p.tool("cost_clear", None)  # remembered from the last status line read
+    assert p.store.db.execute("SELECT scope FROM windows").fetchone()[0] == "t1"
