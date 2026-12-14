@@ -38,7 +38,7 @@ def targets(agent: str, project: bool) -> dict[str, Path]:
     if agent in ("claude", "all"):
         out["claude"] = (Path.cwd() / ".claude" / "skills" if project else claude_dir() / "skills") / "occ"
     if agent in ("codex", "all"):
-        base = Path(os.environ.get("OCC_AGENTS_SKILLS_DIR") or (Path.cwd() / ".agents" / "skills" if project else Path.home() / ".agents" / "skills"))
+        base = Path.cwd() / ".agents" / "skills" if project else Path(os.environ.get("OCC_AGENTS_SKILLS_DIR") or Path.home() / ".agents" / "skills")
         out["codex"] = base / "occ"
     return out
 
