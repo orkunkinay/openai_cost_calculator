@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`occ` Agent Skill** (`skills/occ`, packaged in the wheel): a thin skill over deterministic CLI
+  operations: `occ setup`, `verify`, `doctor --fix`, `task`, `range`, `explain`, `skill install` and
+  `export --out`. Installs via `npx skills add`, a Claude Code plugin marketplace, or `occ skill install`.
+  `occ clear` now requires the caller's exact session (or `--session`/`--all`) instead of guessing.
+  See `docs/SKILL.md`.
 - **`occ`**: passive cost observability for Claude Code and Codex. A status line (Claude Code
   `statusLine`; Codex MCP status-line provider) with compact/standard/detailed modes, non-destructive
   clear windows, budgets, history, export, custom rates, `occ doctor` and an optional dashboard. Usage

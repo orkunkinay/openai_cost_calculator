@@ -34,6 +34,34 @@ long-context thresholds, peak hours, scheduled price changes — is resolved by 
 
 ---
 
+## Install with AI
+
+Let your coding agent set up cost tracking for itself. The `occ` skill follows the open
+[Agent Skills](https://agentskills.io) standard, so one install works in Codex, Claude Code and
+other Agent Skills clients. Then ask: **"Set up cost tracking for my coding agents."**
+
+```bash
+# Codex, Claude Code and other Agent Skills clients (one command)
+npx skills add orkunkinay/openai_cost_calculator --skill occ -g -y
+
+# Claude Code plugin marketplace
+/plugin install occ --marketplace orkunkinay/openai_cost_calculator
+
+# Already have the Python package? The CLI installs the skill for you
+pip install openai-cost-calculator && occ skill install
+```
+
+The skill detects your OS, agents, versions, billing basis and existing configuration, installs
+`occ` if missing, adds the status line without overwriting anything you already have, backfills
+history without double counting, runs an end-to-end `occ verify`, and tells you what works and what
+is unsupported. It never changes auth, starts a proxy, spends money or deletes history. Afterwards
+ask in plain language: "how much have I spent today?", "what did that turn cost?", "set a $10
+budget and warn me at 80%", "why was this session expensive?", "clear the cost", "uninstall cost
+tracking". Every number comes from an `occ` command. Details and evaluation:
+[docs/SKILL.md](docs/SKILL.md).
+
+---
+
 ## Installation
 
 ```bash

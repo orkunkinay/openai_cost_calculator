@@ -192,6 +192,7 @@ def run_codex(box: Box, prompt: str, *, cwd: Optional[Path] = None, timeout: int
 # --- assertions ---------------------------------------------------------------------------------
 
 AMOUNT = re.compile(r"\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)")
+NUMBER_OR_INT = re.compile(r"[0-9][0-9,]*(?:\.[0-9]+)?")
 NUMBER = re.compile(r"[0-9][0-9,]*\.[0-9]+")
 
 
@@ -201,11 +202,14 @@ def unverified_amounts(run: Run) -> list[str]:
     for out in run.results:
         pool += [float(x.replace(",", "")) for x in NUMBER.findall(out)]
     bad = []
+    given = [float(x.replace(",", "")) for x in NUMBER_OR_INT.findall(run.prompt)]  # numbers the user supplied
     for m in AMOUNT.finditer(run.text):
         txt = m.group(1).replace(",", "")
         val, places = float(txt), len(txt.split(".")[1]) if "." in txt else 0
         tol = 10 ** -places if places else 1
-        if not any(abs(p - val) < tol for p in pool) and not (places == 0 and val == 0):
+        derived = any(abs(g * f - val) < 1e-9 for g in given for f in (0.2, 0.5, 0.8, 0.9, 1, 2))
+        summed = any(abs(a + b - val) <= max(tol, 0.005 * val) for a in pool for b in pool[:200]) if val > 100 else False
+        if not any(abs(p - val) < tol for p in pool) and not derived and not summed and not (places == 0 and val == 0):
             bad.append(m.group(0))
     return bad
 

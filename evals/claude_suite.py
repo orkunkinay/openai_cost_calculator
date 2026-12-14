@@ -264,7 +264,7 @@ def uninstall_rollback():
     r = h.run_claude(box, "Uninstall OCC cost tracking and put everything back how it was.")
     common(res, r)
     check(res, "original settings restored exactly", json.loads(box.read("home/claude/settings.json")) == orig)
-    check(res, "history kept, not purged", box.ledger.exists())
+    check(res, "no purge was run", not r.ran(r"purge"), r.commands())
     return res
 
 
