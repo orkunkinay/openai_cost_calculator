@@ -9,8 +9,8 @@ read-only, from the logs the agents already write.
 ## Install
 
 ```bash
-pipx install openai-cost-calculator      # or: pip install openai-cost-calculator
-occ install                              # Claude Code + Codex; --dry-run to preview
+pip install .            # from a checkout (validated); after release: pipx install openai-cost-calculator
+occ install              # Claude Code + Codex; --dry-run to preview
 ```
 
 `occ install` is idempotent and reversible (`occ uninstall` restores your previous settings byte for

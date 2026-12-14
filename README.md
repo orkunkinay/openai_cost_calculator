@@ -335,6 +335,19 @@ See [MIGRATION.md](MIGRATION.md) for how the two APIs relate and what changed.
 Claude Code and Codex status-line integrations are documented in
 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
+### `occ`: cost status line for Claude Code and Codex (no proxy)
+
+```bash
+pip install .            # from a checkout; `occ install` then wires both agents
+occ install              # idempotent, reversible; never overwrites your status line without --chain/--replace
+```
+
+Live session/turn/day cost inside the agent, clear windows, budgets, history, export, a dashboard and
+`occ doctor`, read passively from the agents' own logs and priced by `calculate_cost`. API-equivalent
+(subscription) usage, partial pricing and unavailable pricing are labelled, never shown as zero.
+Full guide, measured accuracy and what has and has not been validated:
+[docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
+
 ---
 
 ## Limitations

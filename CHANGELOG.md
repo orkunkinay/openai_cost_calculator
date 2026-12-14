@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`occ`**: passive cost observability for Claude Code and Codex. A status line (Claude Code
+  `statusLine`; Codex MCP status-line provider) with compact/standard/detailed modes, non-destructive
+  clear windows, budgets, history, export, custom rates, `occ doctor` and an optional dashboard. Usage
+  is read from the agents' logs, deduplicated, priced with `calculate_cost` and stored with the rates
+  applied. See `docs/OBSERVABILITY.md`.
 - **Ofox Hosted** (`provider="ofox"`) as an **experimental, opt-in** provider. It covers the
   five `ofox/…` Hosted models, priced from OfoxAI's machine-readable documentation and
   synced weekly. Uncached input and output are priced. Cache reads, cache writes and web
