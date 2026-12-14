@@ -34,6 +34,7 @@ proxy = [
 
 [project.scripts]
 openai-cost-calculator = "openai_cost_calculator.cli:main"
+occ = "openai_cost_calculator.observe.cli:main"
 occ-cc-statusline = "openai_cost_calculator.adapters.claude_code:statusline_main"
 occ-cc-stop-hook = "openai_cost_calculator.adapters.claude_code:stop_hook_main"
 occ-claude-statusline = "openai_cost_calculator.adapters.claude_proxy:statusline_main"
