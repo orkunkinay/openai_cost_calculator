@@ -26,6 +26,7 @@ class Snapshot:
     window_start: float
     bases: dict[str, int] = field(default_factory=dict)
     budget: dict[str, Any] = field(default_factory=dict)
+    unanswered: int = 0  # requests with no reported usage (interrupted/failed)
     reported_cost: Optional[Decimal] = None  # the agent's own figure, when it publishes one
 
 
@@ -60,6 +61,7 @@ def build(store: Store, session: Optional[str], project: Optional[str], cfg: dic
         "SELECT basis, COUNT(*) FROM events WHERE session=? GROUP BY basis" if session else "SELECT basis, COUNT(*) FROM events WHERE ts>=? GROUP BY basis",
         (session,) if session else (m,))}
     snap = Snapshot(session, project, win, s_all, turn, prev, day, pday, subs, bool(start), start, bases)
+    snap.unanswered = store.unanswered(session, ws) if session else 0
     snap.budget = evaluate_budgets(snap, cfg)
     return snap
 

@@ -19,7 +19,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
-from .events import TurnStart, UsageEvent
+from .events import RequestSeen, TurnStart, UsageEvent
 from .pricing import price_event
 from .sources import (
     PARSER_VERSION,
@@ -87,7 +87,8 @@ class Store:
               input INTEGER NOT NULL, cache_read INTEGER NOT NULL, cache_write_5m INTEGER NOT NULL,
               cache_write_1h INTEGER NOT NULL, output INTEGER NOT NULL, reasoning INTEGER NOT NULL,
               tier TEXT, cost TEXT, status TEXT NOT NULL, savings TEXT, rate TEXT NOT NULL,
-              basis TEXT NOT NULL, source TEXT, priced_at REAL NOT NULL);
+              basis TEXT NOT NULL, source TEXT, priced_at REAL NOT NULL, ref TEXT);
+            CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, session TEXT NOT NULL, ts REAL NOT NULL, model TEXT);
             CREATE INDEX IF NOT EXISTS ev_session_ts ON events(session, ts);
             CREATE INDEX IF NOT EXISTS ev_ts ON events(ts);
             CREATE INDEX IF NOT EXISTS ev_project ON events(project, ts);
@@ -102,6 +103,9 @@ class Store:
               code TEXT NOT NULL, message TEXT NOT NULL);
             """
         )
+        if "ref" not in {r[1] for r in self.db.execute("PRAGMA table_info(events)")}:
+            self.db.execute("ALTER TABLE events ADD COLUMN ref TEXT")
+        self.db.execute("CREATE INDEX IF NOT EXISTS ev_ref ON events(ref)")
         self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema', ?)", (str(SCHEMA),))
         if self.meta("parser") != PARSER_VERSION:
             self.rescan()
@@ -144,19 +148,21 @@ class Store:
         if row and size == row["size"] and path.suffix != ".zst":
             return 0
         lines, new_offset = read_lines(path, offset)
-        events, turns = parse(lines, key, state)
-        n = self._write(events, turns, basis_for, overrides)
+        events, turns, seen = parse(lines, key, state)
+        n = self._write(events, turns, basis_for, overrides, seen)
         self.db.execute(
             "INSERT OR REPLACE INTO sources VALUES(?,?,?,?)", (key, new_offset, size, json.dumps(state))
         )
         return n
 
-    def _write(self, events: list[UsageEvent], turns: list[TurnStart], basis_for: Any, overrides: Any) -> int:
+    def _write(self, events: list[UsageEvent], turns: list[TurnStart], basis_for: Any, overrides: Any, seen: Optional[list[RequestSeen]] = None) -> int:
         n = 0
         self.db.execute("BEGIN IMMEDIATE")
         try:
             for t in turns:
                 self.db.execute("INSERT OR IGNORE INTO turns VALUES(?,?,?)", (t.session, t.ts, t.turn_id))
+            for r in seen or []:
+                self.db.execute("INSERT OR IGNORE INTO requests VALUES(?,?,?,?)", (r.id, r.session, r.ts, r.model))
             for e in events:
                 old = self.db.execute(
                     "SELECT output, input+cache_read+cache_write_5m+cache_write_1h+output AS tot FROM events WHERE key=?",
@@ -167,13 +173,13 @@ class Store:
                 ov = overrides.get(e.provider, e.model) if overrides else (None, None)
                 p = price_event(e, *ov) if ov and ov[0] else price_event(e)
                 self.db.execute(
-                    "INSERT OR REPLACE INTO events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT OR REPLACE INTO events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (
                         e.key, e.tool, e.session, e.agent, e.project, e.ts, e.model, e.provider, e.input,
                         e.cache_read, e.cache_write_5m, e.cache_write_1h, e.output, e.reasoning, e.tier,
                         None if p["cost"] is None else str(p["cost"]), p["status"],
                         None if p["savings"] is None else str(p["savings"]), p["rate"],
-                        basis_for(e), e.source, time.time(),
+                        basis_for(e), e.source, time.time(), e.ref,
                     ),
                 )
                 n += 1
@@ -248,6 +254,15 @@ class Store:
             if r["basis"] == "api_equivalent":
                 t.api_equivalent += 1
         return t
+
+    GRACE = 120.0  # a request younger than this may simply still be streaming
+
+    def unanswered(self, session: Optional[str] = None, since: float = 0.0) -> int:
+        """Requests the agent sent that never reported usage (interrupted/failed): cost is a lower bound."""
+        q = ("SELECT COUNT(*) FROM requests r WHERE r.ts>=? AND r.ts<? AND NOT EXISTS (SELECT 1 FROM events e WHERE e.ref=r.id)"
+             + (" AND r.session=?" if session else ""))
+        args = (since, time.time() - self.GRACE) + ((session,) if session else ())
+        return self.db.execute(q, args).fetchone()[0]
 
     def turn_bounds(self, session: str) -> list[float]:
         return [r[0] for r in self.db.execute("SELECT ts FROM turns WHERE session=? ORDER BY ts", (session,))]

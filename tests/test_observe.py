@@ -114,7 +114,7 @@ def test_turns_split_current_and_previous(store, tmp_path):
 def test_tool_result_user_records_do_not_start_turns():
     rec = json.dumps({"type": "user", "sessionId": SESSION, "timestamp": "2026-12-01T10:00:00Z",
                       "message": {"role": "user", "content": [{"type": "tool_result", "content": "x"}]}})
-    _, turns = parse_claude([rec], "/x/a.jsonl", {})
+    _, turns, _ = parse_claude([rec], "/x/a.jsonl", {})
     assert turns == []
 
 
@@ -129,7 +129,7 @@ def codex_lines(totals):
 
 def test_codex_uses_deltas_and_skips_repeated_snapshots():
     lines = codex_lines([(100, 0, 5), (100, 0, 5), (300, 150, 15)])
-    ev, _ = parse_codex(lines, "rollout-x.jsonl", {})
+    ev, _, _ = parse_codex(lines, "rollout-x.jsonl", {})
     assert len(ev) == 2
     assert (ev[1].input, ev[1].cache_read, ev[1].output) == (50, 150, 10)  # input excludes cache reads
 
@@ -250,7 +250,7 @@ def test_mcp_clear_never_targets_a_thread_it_has_not_identified(homes, monkeypat
 def test_only_human_origin_records_start_turns():
     base = {"type": "user", "sessionId": SESSION, "timestamp": "2026-12-01T10:00:00Z", "message": {"role": "user", "content": "go"}}
     for kind, expected in (("human", 1), ("task-notification", 0), ("peer", 0)):
-        _, turns = parse_claude([json.dumps({**base, "origin": {"kind": kind}})], "/x/a.jsonl", {})
+        _, turns, _ = parse_claude([json.dumps({**base, "origin": {"kind": kind}})], "/x/a.jsonl", {})
         assert len(turns) == expected, kind
 
 
@@ -260,3 +260,15 @@ def test_parser_upgrade_rereads_logs_without_double_counting(store, tmp_path, mo
     s2 = Store(store.path)
     s2.ingest_file(tmp_path / "a.jsonl", make_basis_for())
     assert s2.totals().events == 1 and s2.meta("parser")
+
+
+def test_request_without_usage_marks_cost_as_lower_bound(store, tmp_path):
+    old = "2026-12-01T10:00:00Z"
+    sent = lambda i: json.dumps({"type": "api-request", "sessionId": SESSION, "id": i, "timestamp": old, "params": {"model": "claude-opus-5-5"}})
+    answered = json.loads(cc_assistant("m1", 5, ts=old))
+    answered["requestRef"] = "r1"
+    ingest(store, tmp_path / "a.jsonl", [sent("r1"), json.dumps(answered), sent("r2")])  # r2 was interrupted
+    snap = build(store, SESSION, "/p", CFG)
+    assert snap.unanswered == 1
+    line = render(snap, CFG, "standard", color=False)
+    assert line.split(" · ")[0].endswith("+") and "1 interrupted" in line

@@ -12,10 +12,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
-from .events import TurnStart, UsageEvent
+from .events import RequestSeen, TurnStart, UsageEvent
 
 
-PARSER_VERSION = "2"  # bump when parsing rules change: stores re-read logs (dedupe keys prevent double counting)
+PARSER_VERSION = "3"  # bump when parsing rules change: stores re-read logs (dedupe keys prevent double counting)
 
 
 def parse_ts(value: Any) -> float:
@@ -75,9 +75,10 @@ def claude_is_prompt(record: dict[str, Any]) -> bool:
     return False
 
 
-def parse_claude(lines: list[str], source: str, state: dict[str, Any]) -> tuple[list[UsageEvent], list[TurnStart]]:
+def parse_claude(lines: list[str], source: str, state: dict[str, Any]) -> tuple[list[UsageEvent], list[TurnStart], list[RequestSeen]]:
     events: list[UsageEvent] = []
     turns: list[TurnStart] = []
+    seen: list[RequestSeen] = []
     is_sub = "/subagents/" in source.replace("\\", "/")
     for line in lines:
         try:
@@ -90,7 +91,10 @@ def parse_claude(lines: list[str], source: str, state: dict[str, Any]) -> tuple[
         if not isinstance(session, str):
             continue
         kind = rec.get("type")
-        if kind == "user" and claude_is_prompt(rec) and not is_sub:
+        if kind == "api-request" and isinstance(rec.get("id"), str):
+            params = rec.get("params") if isinstance(rec.get("params"), dict) else {}
+            seen.append(RequestSeen(rec["id"], session, parse_ts(rec.get("timestamp")), str(params.get("model") or "")))
+        elif kind == "user" and claude_is_prompt(rec) and not is_sub:
             turns.append(TurnStart(session, parse_ts(rec.get("timestamp")), str(rec.get("uuid") or rec.get("promptId"))))
         elif kind == "assistant":
             msg = rec.get("message") or {}
@@ -128,9 +132,10 @@ def parse_claude(lines: list[str], source: str, state: dict[str, Any]) -> tuple[
                     project=rec.get("cwd"),
                     tier=speed if speed not in (None, "standard") else (tier if tier not in (None, "standard") else None),
                     source=source,
+                    ref=rec.get("requestRef") if isinstance(rec.get("requestRef"), str) else None,
                 )
             )
-    return events, turns
+    return events, turns, seen
 
 
 def claude_reported_cost(path: Path) -> Optional[float]:
@@ -152,7 +157,7 @@ def claude_reported_cost(path: Path) -> Optional[float]:
 # --- Codex ------------------------------------------------------------------
 
 
-def parse_codex(lines: list[str], source: str, state: dict[str, Any]) -> tuple[list[UsageEvent], list[TurnStart]]:
+def parse_codex(lines: list[str], source: str, state: dict[str, Any]) -> tuple[list[UsageEvent], list[TurnStart], list[RequestSeen]]:
     events: list[UsageEvent] = []
     turns: list[TurnStart] = []
     prev = state.setdefault("total", {})
@@ -215,7 +220,7 @@ def parse_codex(lines: list[str], source: str, state: dict[str, Any]) -> tuple[l
                     source=source,
                 )
             )
-    return events, turns
+    return events, turns, []
 
 
 def parser_for(path: Path):

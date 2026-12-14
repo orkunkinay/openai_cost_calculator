@@ -83,7 +83,10 @@ def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str
     if not s.session_all.events and not s.window.events:
         segs.append(("--", "dim"))
         return segs
-    segs.append((amount(s.window, cfg, basis), state))  # "~" marks API-equivalent; shown once
+    head = amount(s.window, cfg, basis)  # "~" marks API-equivalent; shown once
+    if s.unanswered and not head.endswith("+"):
+        head += "+"  # interrupted/failed requests reported no usage: a lower bound, not a total
+    segs.append((head, state))
     if mode == "compact":
         return segs
     if s.turn is not None and (s.turn.cost != s.window.cost or s.turn.unpriced != s.window.unpriced):
@@ -96,6 +99,8 @@ def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str
         segs.append((f"{'OVER' if state == 'over' else 'budget'} {int(worst['fraction'] * 100)}%", state))
     if s.window.unpriced:
         segs.append((f"{s.window.unpriced} unpriced", "warn"))
+    if s.unanswered:
+        segs.append((f"{s.unanswered} interrupted", "warn"))
     if mode == "detailed":
         if s.prev_turn is not None:
             segs.append((f"prev {amount(s.prev_turn, cfg)}", "dim"))

@@ -28,6 +28,7 @@ class UsageEvent:
     project: Optional[str] = None
     tier: Optional[str] = None
     source: Optional[str] = None
+    ref: Optional[str] = None  # id of the request record this usage answers (Claude: api-request id)
 
     @property
     def total_tokens(self) -> int:
@@ -43,3 +44,14 @@ class TurnStart:
     session: str
     ts: float
     turn_id: str
+
+
+@dataclass
+class RequestSeen:
+    """A request the agent says it sent.  Without a matching UsageEvent it never reported usage
+    (interrupted or failed), so the cost shown is a lower bound."""
+
+    id: str
+    session: str
+    ts: float
+    model: str
