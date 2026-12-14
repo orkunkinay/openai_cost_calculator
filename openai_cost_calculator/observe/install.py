@@ -139,7 +139,6 @@ def install_claude(chain: bool, replace: bool, dry_run: bool, enforce: bool) -> 
                 f"{settings_path}: a status line already exists ({prev!r}); left untouched. "
                 "Re-run with --chain to show both, or --replace to swap (restorable with `occ uninstall`)."
             )
-            existing_kept = True
             new_cmd = ""
     elif existing and replace:
         rec["previous_statusLine"] = existing
@@ -284,7 +283,7 @@ def toml_unset(text: str, table: str, key: str, restore: Optional[str]) -> str:
     else:
         del lines[i]
         b2 = _table_bounds(lines, table)
-        if b2 and all(not l.strip() for l in lines[b2[0] + 1 : b2[1]]):
+        if b2 and all(not ln.strip() for ln in lines[b2[0] + 1 : b2[1]]):
             del lines[b2[0] : b2[1]]
     return "\n".join(lines).rstrip("\n") + "\n"
 

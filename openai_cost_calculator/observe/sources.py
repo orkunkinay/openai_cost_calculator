@@ -14,7 +14,6 @@ from typing import Any, Iterator, Optional
 
 from .events import RequestSeen, TurnStart, UsageEvent
 
-
 PARSER_VERSION = "3"  # bump when parsing rules change: stores re-read logs (dedupe keys prevent double counting)
 
 

@@ -26,7 +26,7 @@ byte), and it refuses to overwrite anything you configured:
 What it writes: Claude Code `statusLine` plus three slash commands (`/occ-cost`, `/occ-clear`,
 `/occ-history`) in `~/.claude`; for Codex, an `occ-cost` MCP server, the
 `tui_extensions_statusline` feature flag and `tui.status_line_provider` in `~/.codex/config.toml`
-(Codex ≥ 0.171, restart it and it appears). A manifest of exactly what changed lives next to the ledger.
+(custom status lines need Codex ≥ 0.171 per third-party documentation; tested on 0.175.0; restart Codex and pick the provider). A manifest of exactly what changed lives next to the ledger.
 
 ## What you see
 
@@ -42,7 +42,7 @@ What it writes: Claude Code `statusLine` plus three slash commands (`/occ-cost`,
 | `~$1.23` | **API-equivalent**: subscription login; what these tokens would cost on the API, not a charge |
 | `$1.23+` | lower bound: some usage has no price (`N unpriced`) or a request was interrupted and reported no usage (`N interrupted`) |
 | `n/a` | nothing in this window could be priced. Missing data is never shown as `$0` |
-| `win` / `sess` | after `occ clear`, the window cost leads and the session total stays visible |
+| `sess $2.10` | after `occ clear` the leading figure is the new window; `sess` keeps the whole-session total visible |
 | yellow / red, `budget 85%` / `OVER 104%` | budget warnings (non-blocking) |
 
 Detailed mode adds previous turn, project, subagent cost, per-model cost, tokens, net cache savings and
@@ -135,8 +135,8 @@ never reads proxy traffic.
 * 15 sessions with ≥ $0.50 reported: **median 97.1%** of the agent's own total, 12/15 within 5%,
   never above 100.0%. Overall 87.4% by dollars because of one session at 55%.
 * The 55% session ran many background subagents; **83 requests had no usage record and were flagged**
-  `+ · 83 interrupted` rather than silently under-reported. Typical gaps (1–4%) are requests Claude
-  Code makes that never appear in a transcript.
+  `+ · 83 interrupted` rather than silently under-reported. The typical 1–4% shortfall in other sessions is consistent with requests that never reach a
+  transcript, but its cause was not confirmed.
 * Codex: usage comes from `token_count` events; the deltas of cumulative totals are priced per request.
   There is no agent-published total to compare against, so Codex accuracy is validated only for
   internal consistency (deltas sum to the final cumulative total) and by the live checks below.
@@ -155,7 +155,7 @@ to any passive tool.
 | Codex provider poll (1 Hz, limit is 1 s) | 17 ms median, 19 ms p95 |
 | Codex provider CPU at 1 Hz | 2.5% of one core, 32 MB RSS |
 | Added latency on model requests | **0** (nothing on the request path; no proxy) |
-| First full scan of every local log | 77 s for ~1.5 GB of logs, once; later reads are incremental |
+| First full scan of every local log | 77 s for this machine's logs, once; later reads are incremental |
 
 Before optimisation the same measurements were 121 ms / 1.5 GB / 12.8% CPU; the causes were
 reading whole logs into memory, summing rows in Python, rescanning the sessions tree on every poll and
@@ -188,7 +188,7 @@ Codex archived-session ingestion on a machine without `zstd`.
 | | `occ` | ccusage (as documented in its README and statusline docs) |
 |---|---|---|
 | Source of usage | Agent logs, read-only | Claude Code JSONL logs |
-| Agents | Claude Code, Codex | Claude Code first; other agents via sibling tools |
+| Agents | Claude Code, Codex | Claude Code (per its README) |
 | Pricing | The shared, source-verified catalog (`calculate_cost`) with provenance stored per request | Its own price data (and Claude Code's reported cost in the statusline) |
 | Historical prices | Snapshotted; catalog updates don't rewrite history | Not documented here |
 | Missing price | Flagged `+`/`n/a`, never `$0` | Not documented here |
@@ -205,7 +205,8 @@ This comparison is from public documentation, not hands-on testing of ccusage; c
   They are flagged when detectable (Claude) and otherwise missing; accuracy above is measured only for Claude Code.
 * Codex custom status lines are an *experimental* Codex feature and need ≥ 0.171.0.
   Older versions can still use `occ status`.
-* Claude Code prunes old transcripts; `occ` keeps what it has already read, but cannot recover pruned history.
+* Claude Code reportedly prunes old transcripts after a retention period (a third-party report, not
+  checked here); `occ` keeps what it has already read but cannot recover pruned history.
 * Codex archived sessions are zstd-compressed and need the `zstd` command.
 * Server-tool charges (web search) are not priced; Claude usage with such fields is counted for tokens only.
 * Dashboard is standard-library ANSI. Rich and Textual were evaluated and not added: four tables and bars

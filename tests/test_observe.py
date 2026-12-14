@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import time
 from decimal import Decimal
 from pathlib import Path
 
@@ -231,7 +230,7 @@ def test_invalid_existing_config_stops_install(homes):
 
 
 def test_mcp_clear_never_targets_a_thread_it_has_not_identified(homes, monkeypatch):
-    from openai_cost_calculator.observe.mcp import STATE_KEY, Provider, handle
+    from openai_cost_calculator.observe.mcp import Provider
 
     monkeypatch.setenv("CODEX_HOME", str(homes / "codex"))
     p = Provider()
@@ -311,7 +310,7 @@ def test_hook_is_silent_without_a_hard_limit(homes, monkeypatch, capsys):
 
 
 def test_hook_blocks_only_at_the_configured_limit_and_fails_open(homes, monkeypatch, capsys):
-    from openai_cost_calculator.observe.config import save_config, load_config
+    from openai_cost_calculator.observe.config import load_config, save_config
 
     monkeypatch.setenv("OCC_CONFIG", str(homes / "cfg.json"))
     s = Store()
@@ -329,3 +328,10 @@ def test_hook_blocks_only_at_the_configured_limit_and_fails_open(homes, monkeypa
     assert run_hook(monkeypatch, capsys, {"session_id": SESSION}) == ""
     monkeypatch.setattr("openai_cost_calculator.observe.hook.Store", lambda: (_ for _ in ()).throw(RuntimeError("db down")))
     assert run_hook(monkeypatch, capsys, {"session_id": SESSION}) == ""  # fails open
+
+
+def test_codex_event_deltas_sum_to_the_final_cumulative_total():
+    lines = codex_lines([(100, 0, 5), (300, 150, 15), (300, 150, 15), (900, 700, 60)])
+    ev, _, _ = parse_codex(lines, "rollout-x.jsonl", {})
+    assert sum(e.input + e.cache_read for e in ev) == 900
+    assert sum(e.cache_read for e in ev) == 700 and sum(e.output for e in ev) == 60

@@ -15,9 +15,8 @@ import sys
 import time
 from typing import Any, Optional
 
-
 from .config import Overrides, load_config, make_basis_for
-from .render import render, use_color
+from .render import render
 from .snapshot import build
 from .store import Store
 

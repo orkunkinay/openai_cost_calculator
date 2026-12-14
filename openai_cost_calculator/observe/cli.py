@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .config import Overrides, load_config, make_basis_for, save_config, set_key
-from .render import money, render, use_color
-from .snapshot import build, midnight
+from .render import money, render
+from .snapshot import build
 from .store import Store
 
 
@@ -132,7 +132,7 @@ def cmd_statusline(a) -> int:
 
 
 def cmd_clear(a) -> int:
-    cfg, store = load_config(), Store()
+    store = Store()
     if a.undo:
         scope = "*" if a.all else (a.session or _latest_session(store, os.getcwd()) or "*")
         print("restored previous window" if store.undo_clear(scope) else "nothing to undo")

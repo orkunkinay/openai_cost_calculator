@@ -24,7 +24,6 @@ from .pricing import price_event
 from .sources import (
     PARSER_VERSION,
     iter_chunks,
-    claude_root,
     iter_claude_files,
     iter_codex_files,
     iter_codex_recent,

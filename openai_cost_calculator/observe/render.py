@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import sys
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Optional
 
@@ -79,7 +78,6 @@ def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str
             state = "over"
         elif info["state"] == "warn" and state != "over":
             state = "warn"
-    label = "win" if s.cleared else "session"
     if not s.session_all.events and not s.window.events:
         segs.append(("--", "dim"))
         return segs
