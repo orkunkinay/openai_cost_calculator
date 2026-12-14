@@ -19,6 +19,17 @@ from .install import _load_manifest, claude_dir, codex_dir, is_ours
 from .sources import claude_reported_cost, claude_root, codex_root
 from .store import Store, default_db_path
 
+
+def _tomllib():
+    try:
+        import tomllib
+
+        return tomllib
+    except ImportError:  # Python < 3.11 (declared dependency)
+        import tomli
+
+        return tomli
+
 OK, WARN, FAIL = "ok", "warn", "fail"
 MIN_CODEX_PROVIDER = (0, 171, 0)
 
@@ -94,7 +105,7 @@ def checks() -> list[dict[str, str]]:
             add(WARN, "codex: version", f"{raw}: custom status line needs >= 0.171.0; use `occ status` instead", "codex update")
         cp = codex_dir() / "config.toml"
         try:
-            import tomllib
+            tomllib = _tomllib()
 
             c = tomllib.loads(cp.read_text("utf-8")) if cp.exists() else {}
             prov = (c.get("tui") or {}).get("status_line_provider")

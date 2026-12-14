@@ -17,6 +17,17 @@ from typing import Any, Optional
 
 from .store import default_db_path
 
+
+def _tomllib():
+    try:
+        import tomllib
+
+        return tomllib
+    except ImportError:  # Python < 3.11 (declared dependency)
+        import tomli
+
+        return tomli
+
 MARK = "managed by openai-cost-calculator (occ)"
 LEGACY_STATUSLINES = ("occ-cc-statusline", "occ-claude-statusline")
 
@@ -279,7 +290,7 @@ def toml_unset(text: str, table: str, key: str, restore: Optional[str]) -> str:
 
 
 def install_codex(replace: bool, dry_run: bool) -> list[str]:
-    import tomllib
+    tomllib = _tomllib()
 
     path = codex_dir() / "config.toml"
     text = path.read_text("utf-8") if path.exists() else ""
@@ -331,7 +342,7 @@ def uninstall_codex() -> list[str]:
     for tag, prev in rec["restore"].items():
         table, _, key = tag.rpartition(".")
         text = toml_unset(text, table, key, prev)
-    import tomllib
+    tomllib = _tomllib()
 
     tomllib.loads(text)
     _atomic(path, text)
