@@ -335,3 +335,21 @@ def test_codex_event_deltas_sum_to_the_final_cumulative_total():
     ev, _, _ = parse_codex(lines, "rollout-x.jsonl", {})
     assert sum(e.input + e.cache_read for e in ev) == 900
     assert sum(e.cache_read for e in ev) == 700 and sum(e.output for e in ev) == 60
+
+
+def test_old_ledger_without_new_columns_migrates_and_keeps_totals(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.sqlite3"
+    db = sqlite3.connect(path)
+    db.executescript("""CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE events(key TEXT PRIMARY KEY, tool TEXT NOT NULL, session TEXT NOT NULL, agent TEXT, project TEXT, ts REAL NOT NULL,
+        model TEXT NOT NULL, provider TEXT NOT NULL, input INTEGER NOT NULL, cache_read INTEGER NOT NULL, cache_write_5m INTEGER NOT NULL,
+        cache_write_1h INTEGER NOT NULL, output INTEGER NOT NULL, reasoning INTEGER NOT NULL, tier TEXT, cost TEXT, status TEXT NOT NULL,
+        savings TEXT, rate TEXT NOT NULL, basis TEXT NOT NULL, source TEXT, priced_at REAL NOT NULL);
+      INSERT INTO events VALUES('k','claude-code','s',NULL,'/p',1.0,'m','anthropic',1,0,0,0,1,0,NULL,'1.250000000','priced','0.5','{}','api_estimate',NULL,1.0);""")
+    db.commit()
+    db.close()
+    s = Store(path)
+    assert s.totals().cost == Decimal("1.25") and s.totals().savings == Decimal("0.5")
+    Store(path).close()  # second open is a no-op

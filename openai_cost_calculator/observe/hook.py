@@ -10,15 +10,41 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 from decimal import Decimal
 
 from .config import Overrides, load_config, make_basis_for
 from .store import Store
 
 
+def _warn(payload: dict) -> None:
+    """Stop hook: tell the user once when a budget crosses a threshold (deterministic, no model involved)."""
+    from .snapshot import build
+
+    cfg = load_config()
+    store = Store()
+    session = payload.get("session_id")
+    if session:
+        store.refresh(make_basis_for(), Overrides(cfg.get("rates", {})), session=session)
+    snap = build(store, session, payload.get("cwd"), cfg)
+    rank = {"ok": 0, "warn": 1, "over": 2}
+    msgs = []
+    for scope, info in snap.budget.items():
+        key = f"warned:{scope}:{session if scope in ('session', 'window') else 'all'}:{int(snap.window_start)}:{date.today() if scope == 'day' else ''}"
+        last = int(store.meta(key) or 0)
+        if rank[info["state"]] > last:
+            store.set_meta(key, str(rank[info["state"]]))
+            msgs.append(f"{scope} budget {int(info['fraction'] * 100)}% (${info['spent']:.2f} of ${info['limit']:.2f})")
+    if msgs:
+        print(json.dumps({"systemMessage": "occ: " + "; ".join(msgs)}))
+
+
 def main() -> int:
     try:
         payload = json.loads(sys.stdin.read() or "{}")
+        if payload.get("hook_event_name") == "Stop":
+            _warn(payload)
+            return 0
         cfg = load_config()
         limit = cfg.get("hard_limit")
         if not limit:

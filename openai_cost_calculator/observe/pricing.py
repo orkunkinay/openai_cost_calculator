@@ -61,6 +61,7 @@ def price_event(e: UsageEvent, overrides: Optional[Mapping[str, str]] = None, ov
         "overrides": {k: str(v) for k, v in dict(cost.rate_overrides).items()},
         "rate_source": cost.rate_source,
         "unit_prices": {i.dimension: str(i.unit_price) for i in cost.items},
+        "items": {i.dimension: str(i.cost) for i in cost.items},  # per-dimension cost, for "why was this expensive"
     }
     return {
         "cost": cost.total,

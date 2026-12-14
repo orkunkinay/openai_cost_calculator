@@ -46,7 +46,7 @@ occ-codex-statusline = "openai_cost_calculator.adapters.codex:statusline_main"
 include = ["openai_cost_calculator*"]
 
 [tool.setuptools.package-data]
-openai_cost_calculator = ["data/pricing/*.json", "py.typed"]
+openai_cost_calculator = ["data/pricing/*.json", "py.typed", "skill/occ/*", "skill/occ/*/*"]
 
 [project.urls]
 Homepage = "https://github.com/orkunkinay/openai_cost_calculator"

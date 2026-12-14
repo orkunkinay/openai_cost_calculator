@@ -99,7 +99,7 @@ def _atomic(path: Path, text: str) -> None:
 
 
 def claude_dir() -> Path:
-    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    return Path(os.environ.get("OCC_CLAUDE_DIR") or os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -111,7 +111,7 @@ def _read_json(path: Path) -> dict[str, Any]:
     return data
 
 
-def install_claude(chain: bool, replace: bool, dry_run: bool, enforce: bool) -> list[str]:
+def install_claude(chain: bool, replace: bool, dry_run: bool, enforce: bool, warn_hook: bool = False) -> list[str]:
     out: list[str] = []
     cdir = claude_dir()
     settings_path = cdir / "settings.json"
@@ -124,7 +124,11 @@ def install_claude(chain: bool, replace: bool, dry_run: bool, enforce: bool) -> 
     new_cmd = ours
 
     if isinstance(existing, dict) and is_ours(existing.get("command", "")):
-        new_cmd = existing["command"]  # already ours (possibly chained); keep as is
+        new_cmd = existing["command"]  # already ours (possibly chained)
+        exe = new_cmd.split(" statusline")[0].strip('"')
+        if exe and not Path(exe.split(" -m ")[0]).exists():  # moved/removed interpreter: repair, keep any chained command
+            new_cmd = ours + new_cmd.split(" statusline", 1)[1]
+            out.append("repaired a stale status line command")
     elif existing and not (isinstance(existing, dict) and any(s in existing.get("command", "") for s in LEGACY_STATUSLINES) and replace):
         prev = existing.get("command") if isinstance(existing, dict) else None
         if existing == {"type": "command", "command": new_cmd} or (isinstance(existing, dict) and str(existing.get("command", "")).startswith(ours)):
@@ -177,6 +181,14 @@ def install_claude(chain: bool, replace: bool, dry_run: bool, enforce: bool) -> 
             entries.append({"hooks": [{"type": "command", "command": cmd, "timeout": 5}]})
             rec["hook"] = cmd
             out.append("UserPromptSubmit hook installed (hard limit; only blocks if `hard_limit` is configured)")
+    if warn_hook:
+        hooks = settings.setdefault("hooks", {})
+        entries = hooks.setdefault("Stop", [])
+        cmd = f"{occ} hook"
+        if not any(cmd == h.get("command") for e in entries for h in e.get("hooks", [])):
+            entries.append({"hooks": [{"type": "command", "command": cmd, "timeout": 5}]})
+            rec["stop_hook"] = cmd
+            out.append("Stop hook installed (one-time budget threshold messages)")
     if not dry_run:
         _atomic(settings_path, json.dumps(settings, indent=2) + "\n")
         rec[MARK] = True
@@ -202,16 +214,15 @@ def uninstall_claude() -> list[str]:
             else:
                 s.pop("statusLine", None)
                 out.append("removed status line")
-        if rec.get("hook"):
-            hooks = s.get("hooks", {})
-            hooks["UserPromptSubmit"] = [
-                e for e in hooks.get("UserPromptSubmit", []) if not any(h.get("command") == rec["hook"] for h in e.get("hooks", []))
-            ]
-            if not hooks["UserPromptSubmit"]:
-                hooks.pop("UserPromptSubmit")
-            if not hooks:
-                s.pop("hooks", None)
-            out.append("removed hook")
+        for event, key in (("UserPromptSubmit", "hook"), ("Stop", "stop_hook")):
+            if rec.get(key):
+                hooks = s.get("hooks", {})
+                hooks[event] = [e for e in hooks.get(event, []) if not any(h.get("command") == rec[key] for h in e.get("hooks", []))]
+                if not hooks[event]:
+                    hooks.pop(event)
+                if not hooks:
+                    s.pop("hooks", None)
+                out.append(f"removed {event} hook")
         _atomic(sp, json.dumps(s, indent=2) + "\n")
     for name in list(COMMANDS):
         p = cdir / "commands" / f"{name}.md"
@@ -227,7 +238,7 @@ def uninstall_claude() -> list[str]:
 
 
 def codex_dir() -> Path:
-    return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    return Path(os.environ.get("OCC_CODEX_DIR") or os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 
 
 def _table_bounds(lines: list[str], table: str) -> Optional[tuple[int, int]]:
@@ -360,11 +371,11 @@ def uninstall_codex() -> list[str]:
     return [f"{path}: removed occ-cost provider settings"]
 
 
-def install(target: str, chain: bool = False, replace: bool = False, dry_run: bool = False, enforce: bool = False) -> int:
+def install(target: str, chain: bool = False, replace: bool = False, dry_run: bool = False, enforce: bool = False, warn_hook: bool = False) -> int:
     lines: list[str] = []
     try:
         if target in ("claude", "all"):
-            lines += install_claude(chain, replace, dry_run, enforce)
+            lines += install_claude(chain, replace, dry_run, enforce, warn_hook)
         if target in ("codex", "all"):
             lines += install_codex(replace, dry_run)
     except (ValueError, OSError) as exc:

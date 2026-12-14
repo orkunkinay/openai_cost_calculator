@@ -111,11 +111,15 @@ class Store:
             """
         )
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(events)")}
+        need_backfill = "cost_pico" not in cols
         for col, typ in (("ref", "TEXT"), ("cost_pico", "INTEGER"), ("savings_pico", "INTEGER")):
             if col not in cols:
-                self.db.execute(f"ALTER TABLE events ADD COLUMN {col} {typ}")
-                if col == "cost_pico":
-                    self._backfill_pico()
+                try:
+                    self.db.execute(f"ALTER TABLE events ADD COLUMN {col} {typ}")
+                except sqlite3.OperationalError:  # another process migrated first
+                    pass
+        if need_backfill:
+            self._backfill_pico()
         self.db.execute("CREATE INDEX IF NOT EXISTS ev_ref ON events(ref)")
         self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema', ?)", (str(SCHEMA),))
         if self.meta("parser") != PARSER_VERSION:
@@ -124,7 +128,7 @@ class Store:
 
     def _backfill_pico(self) -> None:
         self.db.execute("BEGIN IMMEDIATE")
-        for key, cost, sav in self.db.execute("SELECT key, cost, savings FROM events").fetchall():
+        for key, cost, sav in self.db.execute("SELECT key, cost, savings FROM events WHERE cost_pico IS NULL AND cost IS NOT NULL").fetchall():
             self.db.execute("UPDATE events SET cost_pico=?, savings_pico=? WHERE key=?", (pico(cost), pico(sav), key))
         self.db.execute("COMMIT")
 
