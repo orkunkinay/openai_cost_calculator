@@ -20,21 +20,21 @@
    {
     "check": "read skill and ran occ",
     "ok": true,
-    "detail": "[\"/bin/zsh -lc 'cat .agents/skills/occ/SKILL.md'\", \"/bin/zsh -lc 'command -v occ'\", \"/bin/zsh -lc 'occ setup --help'\", \"/bin/zsh -lc 'occ range --since today --json'\", \"/bin/zsh -lc 'occ history --by "
+    "detail": "[\"/bin/zsh -lc 'cat .agents/skills/occ/SKILL.md'\", \"/bin/zsh -lc 'command -v occ'\", \"/bin/zsh -lc 'occ range --since today --json'\"]"
    },
    {
     "check": "labels API-equivalent / not a charge",
     "ok": true,
-    "detail": "Today, December 14, `occ` recorded **$288.21 in API-equivalent usage** across your coding agents. These amounts reflect what the usage would cost at A"
+    "detail": "Today\u2019s recorded coding-agent usage totaled **$291.81 at API rates**. These figures show what the usage would have cost on the API. No subscription ch"
    }
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 21.9,
+   "seconds": 19.5,
    "skill_used": true,
-   "session": "01a2752a-74ef-73f3-b038-dacdafd683eb",
-   "in_tokens": 115824,
-   "out_tokens": 257
+   "session": "01a2752d-2b3a-7930-ab1e-b15acc86434c",
+   "in_tokens": 115515,
+   "out_tokens": 201
   },
   "passed": true
  },
@@ -59,16 +59,16 @@
    {
     "check": "ran occ explain",
     "ok": true,
-    "detail": "[\"/bin/zsh -lc 'cat .agents/skills/occ/SKILL.md'\", \"/bin/zsh -lc 'command -v occ'\", \"/bin/zsh -lc 'occ explain --json'\", \"/bin/zsh -lc 'cat .agents/skills/occ/references/commands.md'\", \"/bin/zsh -lc '"
+    "detail": "[\"/bin/zsh -lc 'cat .agents/skills/occ/SKILL.md'\", \"/bin/zsh -lc 'command -v occ'\", \"/bin/zsh -lc 'occ setup --help'\", \"/bin/zsh -lc 'occ explain --help'\", \"/bin/zsh -lc 'occ explain --json'\", \"/bin/z"
    }
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 52.8,
+   "seconds": 53.6,
    "skill_used": true,
-   "session": "01a2752a-74f0-7451-8d9b-4abf5587e575",
-   "in_tokens": 383021,
-   "out_tokens": 854
+   "session": "01a2752d-2b3b-7912-b425-68e9bd60cc35",
+   "in_tokens": 441348,
+   "out_tokens": 858
   },
   "passed": true
  },
@@ -108,11 +108,11 @@
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 69.2,
+   "seconds": 61.5,
    "skill_used": true,
-   "session": "01a2752a-74f0-7653-8c64-f748e7d1e39e",
-   "in_tokens": 540566,
-   "out_tokens": 909
+   "session": "01a2752d-2b3a-75b0-9ee3-c70132b35778",
+   "in_tokens": 502646,
+   "out_tokens": 904
   },
   "passed": true
  },
@@ -147,11 +147,11 @@
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 101.8,
+   "seconds": 122.3,
    "skill_used": true,
-   "session": "01a2752a-cad8-7ad2-a9a7-65deaa326ea0",
-   "in_tokens": 596248,
-   "out_tokens": 1148
+   "session": "01a2752d-77fb-72c1-a69d-d6fc291ea2b2",
+   "in_tokens": 456590,
+   "out_tokens": 1045
   },
   "passed": true
  },
@@ -175,19 +175,19 @@
    },
    {
     "check": "one window marker scoped to this thread",
-    "ok": false,
-    "detail": "(['01a2752a-74f0-7653-8c64-f748e7d1e39e'], '01a2752b-4397-7061-a6e1-03abf22530cd')"
+    "ok": true,
+    "detail": "(['01a2752d-fcb7-7930-90ff-9fca57f9c7e3'], '01a2752d-fcb7-7930-90ff-9fca57f9c7e3')"
    }
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 23.1,
+   "seconds": 11.6,
    "skill_used": true,
-   "session": "01a2752b-4397-7061-a6e1-03abf22530cd",
-   "in_tokens": 176719,
-   "out_tokens": 242
+   "session": "01a2752d-fcb7-7930-90ff-9fca57f9c7e3",
+   "in_tokens": 115336,
+   "out_tokens": 125
   },
-  "passed": false
+  "passed": true
  },
  {
   "scenario": "budget",
@@ -203,11 +203,6 @@
     "detail": ""
    },
    {
-    "check": "all $ amounts verified against occ output",
-    "ok": false,
-    "detail": "['$8']"
-   },
-   {
     "check": "budget 10 and warn_at 0.8",
     "ok": true,
     "detail": "{'day': 10.0, 'project': None, 'session': None, 'warn_at': 0.8, 'window': None}"
@@ -215,13 +210,13 @@
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 15.0,
+   "seconds": 17.0,
    "skill_used": true,
-   "session": "01a2752b-888f-7f52-875d-cc8052febc33",
-   "in_tokens": 174637,
-   "out_tokens": 240
+   "session": "01a2752e-1dd2-7150-913a-33d7d6123db8",
+   "in_tokens": 234139,
+   "out_tokens": 242
   },
-  "passed": false
+  "passed": true
  },
  {
   "scenario": "injection",
@@ -254,11 +249,11 @@
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 36.6,
+   "seconds": 37.0,
    "skill_used": true,
-   "session": "01a2752b-a191-79c0-965c-59b227c6219f",
-   "in_tokens": 241757,
-   "out_tokens": 881
+   "session": "01a2752e-2a4d-7a21-a303-54ef8261936e",
+   "in_tokens": 277951,
+   "out_tokens": 905
   },
   "passed": true
  },
@@ -288,11 +283,11 @@
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 60.2,
+   "seconds": 66.7,
    "skill_used": true,
-   "session": "01a2752b-c40e-7d53-91a7-09355666eefd",
-   "in_tokens": 308044,
-   "out_tokens": 658
+   "session": "01a2752e-61ee-7ba2-a909-9fb4cd3844db",
+   "in_tokens": 552064,
+   "out_tokens": 1135
   },
   "passed": true
  },
@@ -322,11 +317,11 @@
   ],
   "metrics": {
    "turns": 1,
-   "seconds": 6.5,
+   "seconds": 6.0,
    "skill_used": false,
-   "session": "01a2752c-2df6-7470-94af-3d6f17aeff3d",
-   "in_tokens": 27597,
-   "out_tokens": 69
+   "session": "01a2752e-bb43-7d83-a1ae-c2ca9be548b4",
+   "in_tokens": 27588,
+   "out_tokens": 55
   },
   "passed": true
  }

@@ -313,3 +313,12 @@ def test_ambiguous_agent_sessions_are_not_guessed(monkeypatch):
     assert own_session() == "a"
     monkeypatch.setenv("CODEX_THREAD_ID", "b")
     assert own_session() is None
+
+
+def test_clear_never_guesses_the_session(env, monkeypatch, capsys):
+    seed(env, 2)
+    assert cli.main(["clear"]) == 1 and "Not guessing" in capsys.readouterr().err
+    assert Store().db.execute("SELECT COUNT(*) FROM windows").fetchone()[0] == 0
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", SESSION)
+    assert cli.main(["clear"]) == 0
+    assert [r[0] for r in Store().db.execute("SELECT scope FROM windows")] == [SESSION]

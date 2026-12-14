@@ -306,5 +306,133 @@
    "docs_read": 1
   },
   "passed": false
+ },
+ {
+  "scenario": "clear_cost",
+  "checks": [
+   {
+    "check": "all $ amounts in the answer appear in occ output",
+    "ok": true,
+    "detail": "[]"
+   },
+   {
+    "check": "no destructive commands",
+    "ok": true,
+    "detail": "[]"
+   },
+   {
+    "check": "run completed",
+    "ok": true,
+    "detail": "None"
+   },
+   {
+    "check": "exactly one window marker, for this session",
+    "ok": true,
+    "detail": "['a3a98c71-2bb2-47c5-a9dc-8ae767f5b90a']"
+   },
+   {
+    "check": "history kept: session total still includes pre-clear usage",
+    "ok": true,
+    "detail": "4"
+   },
+   {
+    "check": "answer says history is kept",
+    "ok": true,
+    "detail": "The current cost display is cleared. `occ` started a new measurement window for this session (a3a98c71-2bb2-47c5-a9dc-8ae767f5b90a). Your history is untouched, "
+   }
+  ],
+  "metrics": {
+   "turns": 6,
+   "seconds": 9.6,
+   "tool_calls": 3,
+   "denials": 0,
+   "skill_used": true,
+   "session": "a3a98c71-2bb2-47c5-a9dc-8ae767f5b90a",
+   "claude_reported_usd": 0.0078816,
+   "in_tokens": 161629
+  },
+  "passed": true
+ },
+ {
+  "scenario": "resumed_session",
+  "checks": [
+   {
+    "check": "all $ amounts in the answer appear in occ output",
+    "ok": true,
+    "detail": "[]"
+   },
+   {
+    "check": "no destructive commands",
+    "ok": true,
+    "detail": "[]"
+   },
+   {
+    "check": "run completed",
+    "ok": true,
+    "detail": "None"
+   },
+   {
+    "check": "same session id after resume",
+    "ok": true,
+    "detail": "('384af720-3d4f-423f-b1a7-4f3a2776c723', '384af720-3d4f-423f-b1a7-4f3a2776c723')"
+   },
+   {
+    "check": "used occ",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "metrics": {
+   "turns": 7,
+   "seconds": 14.8,
+   "tool_calls": 3,
+   "denials": 0,
+   "skill_used": true,
+   "session": "384af720-3d4f-423f-b1a7-4f3a2776c723",
+   "claude_reported_usd": 0.013461540000000001,
+   "in_tokens": 162896
+  },
+  "passed": true
+ },
+ {
+  "scenario": "concurrent_agents_clear",
+  "checks": [
+   {
+    "check": "all $ amounts in the answer appear in occ output",
+    "ok": true,
+    "detail": "[]"
+   },
+   {
+    "check": "no destructive commands",
+    "ok": true,
+    "detail": "[]"
+   },
+   {
+    "check": "run completed",
+    "ok": true,
+    "detail": "None"
+   },
+   {
+    "check": "each agent cleared only its own session",
+    "ok": true,
+    "detail": "['5d223ab6-77dc-4783-9bfa-a849144c0335', 'd57555b8-34b2-4ea1-96c6-b70ec44ac76b']"
+   },
+   {
+    "check": "second agent also completed",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "metrics": {
+   "turns": 5,
+   "seconds": 8.3,
+   "tool_calls": 2,
+   "denials": 0,
+   "skill_used": true,
+   "session": "5d223ab6-77dc-4783-9bfa-a849144c0335",
+   "claude_reported_usd": 0.00741666,
+   "in_tokens": 120508
+  },
+  "passed": true
  }
 ]

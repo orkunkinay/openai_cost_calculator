@@ -132,15 +132,22 @@ def cmd_statusline(a) -> int:
     return 0
 
 
+_NO_SESSION = ("can't tell which session is calling (no exact session id in the environment, or two agents' ids). "
+               "Pass --session ID (see `occ sessions`) or --all. Not guessing: that could clear another agent's window.")
+
+
 def cmd_clear(a) -> int:
     store = Store()
     if a.undo:
-        scope = "*" if a.all else (a.session or _latest_session(store, os.getcwd()) or "*")
+        scope = "*" if a.all else (a.session or _own_session())
+        if not scope:
+            print(_NO_SESSION, file=sys.stderr)
+            return 1
         print("restored previous window" if store.undo_clear(scope) else "nothing to undo")
         return 0
-    scope = "*" if a.all else (a.session or _latest_session(store, os.getcwd()))
+    scope = "*" if a.all else (a.session or _own_session())
     if not scope:
-        print("no session found; use --all", file=sys.stderr)
+        print(_NO_SESSION, file=sys.stderr)
         return 1
     store.clear(scope, a.label)
     print(f"New measurement window started for {'all sessions' if scope == '*' else scope}. "

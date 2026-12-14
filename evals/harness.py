@@ -67,6 +67,12 @@ def make_box(name: str, *, occ_on_path: bool = True, skill: Optional[str] = "cla
         "OCC_AGENTS_SKILLS_DIR": str(base / "agents"),
         **(extra_env or {}),
     }
+    if "claude" in name or not name.startswith("cx-"):  # agents must not see each other's identity
+        for k in [k for k in env if k.startswith("CODEX_")]:
+            env.pop(k)
+    else:
+        for k in [k for k in env if k.startswith("CLAUDE")]:
+            env.pop(k)
     box = Box(root, env, proj)
     if claude_settings is not None:
         (base / "claude" / "settings.json").write_text(json.dumps(claude_settings, indent=2))
