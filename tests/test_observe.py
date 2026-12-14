@@ -284,3 +284,48 @@ def test_large_logs_are_streamed_in_chunks_and_partial_tail_is_kept(store, tmp_p
     store.ingest_file(p, make_basis_for())
     assert store.totals().events == 10
     assert store.totals().cost == sum((Decimal(r[0]) for r in store.db.execute("SELECT cost FROM events")), Decimal(0))
+
+
+def test_codex_server_receives_custom_paths_explicitly(homes):
+    inst.install_codex(False, False)
+    text = (homes / "codex" / "config.toml").read_text()
+    assert "OCC_OBSERVE_DB" in text and 'env = {' in text  # Codex does not pass the shell environment to MCP servers
+
+
+# --- opt-in hard limit hook ---------------------------------------------------------
+
+
+def run_hook(monkeypatch, capsys, payload):
+    import io
+
+    from openai_cost_calculator.observe import hook
+
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    hook.main()
+    return capsys.readouterr().out
+
+
+def test_hook_is_silent_without_a_hard_limit(homes, monkeypatch, capsys):
+    monkeypatch.setenv("OCC_CONFIG", str(homes / "cfg.json"))
+    assert run_hook(monkeypatch, capsys, {"session_id": SESSION}) == ""
+
+
+def test_hook_blocks_only_at_the_configured_limit_and_fails_open(homes, monkeypatch, capsys):
+    from openai_cost_calculator.observe.config import save_config, load_config
+
+    monkeypatch.setenv("OCC_CONFIG", str(homes / "cfg.json"))
+    s = Store()
+    ingest(s, homes / "a.jsonl", [cc_assistant("m1", 100000)])
+    monkeypatch.setattr("openai_cost_calculator.observe.hook.Store", lambda: s)
+    cfg = load_config()
+    cfg["hard_limit"] = 1000
+    save_config(cfg)
+    assert run_hook(monkeypatch, capsys, {"session_id": SESSION}) == ""  # under the limit
+    cfg["hard_limit"] = 0.01
+    save_config(cfg)
+    blocked = json.loads(run_hook(monkeypatch, capsys, {"session_id": SESSION}))
+    assert blocked["decision"] == "block" and "occ clear" in blocked["reason"]
+    s.clear(SESSION)  # a new window lifts the block: clear is not a loophole to hide spend, history stays
+    assert run_hook(monkeypatch, capsys, {"session_id": SESSION}) == ""
+    monkeypatch.setattr("openai_cost_calculator.observe.hook.Store", lambda: (_ for _ in ()).throw(RuntimeError("db down")))
+    assert run_hook(monkeypatch, capsys, {"session_id": SESSION}) == ""  # fails open

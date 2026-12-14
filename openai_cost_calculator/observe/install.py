@@ -289,6 +289,15 @@ def toml_unset(text: str, table: str, key: str, restore: Optional[str]) -> str:
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
+def _env_change() -> list[tuple[str, str, str]]:
+    """Codex starts MCP servers with a clean environment, so custom ledger/config paths must be passed explicitly."""
+    keep = {k: os.environ[k] for k in ("OCC_OBSERVE_DB", "OCC_CONFIG", "CLAUDE_CONFIG_DIR", "CODEX_HOME") if os.environ.get(k)}
+    if not keep:
+        return []
+    body = ", ".join(f"{k} = {json.dumps(v)}" for k, v in keep.items())
+    return [("mcp_servers.occ-cost", "env", "{ " + body + " }")]
+
+
 def install_codex(replace: bool, dry_run: bool) -> list[str]:
     tomllib = _tomllib()
 
@@ -307,6 +316,7 @@ def install_codex(replace: bool, dry_run: bool) -> list[str]:
         ("features", "tui_extensions_statusline", "true"),
         ("mcp_servers.occ-cost", "command", json.dumps(cmd)),
         ("mcp_servers.occ-cost", "args", json.dumps(args)),
+        *_env_change(),
         ("tui", "status_line_provider", '{ server = "occ-cost", tool = "statusline" }'),
     ]
     conflicts = False
