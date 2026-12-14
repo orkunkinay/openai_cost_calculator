@@ -53,7 +53,8 @@ def make_box(name: str, *, occ_on_path: bool = True, skill: Optional[str] = "cla
     if shim_codex:
         (root / "shim").mkdir()
         sh = root / "shim" / "codex"
-        sh.write_text(f"#!/bin/sh\necho 'codex-cli {shim_codex}'\n")
+        real = shutil.which("codex")
+        sh.write_text(f"#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo 'codex-cli {shim_codex}'; else exec {real} \"$@\"; fi\n")
         sh.chmod(0o755)
         parts.insert(0, str(root / "shim"))
     env = {

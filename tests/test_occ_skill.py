@@ -302,3 +302,14 @@ def test_bootstrap_reports_capable_occ_without_installing(env):
     out = subprocess.run([sys.executable, str(bs)], capture_output=True, text=True, env={**__import__("os").environ, "PATH": str(Path(sys.executable).parent) + ":/usr/bin:/bin"})
     data = json.loads(out.stdout)
     assert data["capable"] is True and data["installed"] is False
+
+
+def test_ambiguous_agent_sessions_are_not_guessed(monkeypatch):
+    from openai_cost_calculator.observe.util import own_session
+
+    monkeypatch.delenv("CODEX_SESSION_ID", raising=False)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "a")
+    monkeypatch.delenv("CODEX_THREAD_ID", raising=False)
+    assert own_session() == "a"
+    monkeypatch.setenv("CODEX_THREAD_ID", "b")
+    assert own_session() is None

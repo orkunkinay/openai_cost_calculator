@@ -24,10 +24,9 @@ OWN_SESSION_VARS = ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_
 
 def own_session() -> Optional[str]:
     """The calling agent's own session id when it exports one (exact; never guessed)."""
-    for var in OWN_SESSION_VARS:
-        if os.environ.get(var):
-            return os.environ[var]
-    return None
+    found = {os.environ[v] for v in OWN_SESSION_VARS if os.environ.get(v)}
+    # Two different agents' ids (e.g. Codex launched from Claude Code): ambiguous, so say nothing rather than guess.
+    return found.pop() if len(found) == 1 else None
 
 
 def parse_when(text: str, now: Optional[float] = None) -> float:
