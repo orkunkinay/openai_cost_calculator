@@ -1,0 +1,227 @@
+from __future__ import annotations
+
+import json
+import time
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from openai_cost_calculator import calculate_cost
+from openai_cost_calculator.observe import install as inst
+from openai_cost_calculator.observe.config import Overrides, make_basis_for
+from openai_cost_calculator.observe.render import money, render
+from openai_cost_calculator.observe.snapshot import build
+from openai_cost_calculator.observe.sources import parse_claude, parse_codex
+from openai_cost_calculator.observe.store import Store
+
+CFG = {"display": {"mode": "standard", "precision": 2, "color": "never", "currency": "$"}, "budgets": {"warn_at": 0.8}}
+SESSION = "sess-1"
+
+
+def cc_assistant(msg_id, out, ts="2026-12-01T10:00:00Z", model="claude-opus-5-5", **extra):
+    usage = {"input_tokens": 3, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 500,
+             "cache_creation": {"ephemeral_1h_input_tokens": 500, "ephemeral_5m_input_tokens": 0}, "output_tokens": out}
+    return json.dumps({"type": "assistant", "sessionId": SESSION, "requestId": "req_" + msg_id, "timestamp": ts, "cwd": "/p",
+                       "uuid": "u" + msg_id + str(out), "message": {"id": msg_id, "model": model, "usage": usage}, **extra})
+
+
+def cc_user(text, ts):
+    return json.dumps({"type": "user", "sessionId": SESSION, "timestamp": ts, "uuid": "p" + ts, "message": {"role": "user", "content": text}})
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "o.sqlite3")
+    yield s
+    s.close()
+
+
+def ingest(store, path: Path, lines):
+    path.write_text("\n".join(lines) + "\n")
+    return store.ingest_file(path, make_basis_for(), Overrides({}))
+
+
+def test_streamed_lines_of_one_request_count_once_with_final_usage(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 10), cc_assistant("m1", 10), cc_assistant("m1", 250)])
+    t = store.totals()
+    assert t.events == 1 and t.output == 250
+    expected = calculate_cost("anthropic", "claude-opus-5-5", input_tokens=3, cached_input_tokens=1000, cache_write_1h_tokens=500, output_tokens=250,
+                              at=None).total
+    assert t.cost == expected  # engine is the only source of prices
+
+
+def test_same_request_in_a_second_file_is_not_double_counted(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 50)])
+    ingest(store, tmp_path / "b.jsonl", [cc_assistant("m1", 50)])  # resume/fork copy
+    assert store.totals().events == 1
+
+
+def test_incremental_ingest_only_reads_new_complete_lines(store, tmp_path):
+    p = tmp_path / "a.jsonl"
+    p.write_text(cc_assistant("m1", 5) + "\n" + cc_assistant("m2", 5)[:40])  # partial tail
+    store.ingest_file(p, make_basis_for())
+    assert store.totals().events == 1
+    p.write_text(cc_assistant("m1", 5) + "\n" + cc_assistant("m2", 5) + "\n")
+    store.ingest_file(p, make_basis_for())
+    assert store.totals().events == 2
+
+
+def test_unknown_model_is_unpriced_never_zero(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 5, model="claude-mystery-9")])
+    t = store.totals()
+    assert t.unpriced == 1 and t.cost == 0
+    snap = build(store, SESSION, "/p", CFG)
+    line = render(snap, CFG, "standard", color=False)
+    assert line.startswith("n/a") and "unpriced" in line and "$0" not in line.split(" · ")[0]
+
+
+def test_partial_pricing_is_flagged_with_plus(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 5), cc_assistant("m2", 5, model="claude-mystery-9")])
+    line = render(build(store, SESSION, "/p", CFG), CFG, "compact", color=False)
+    assert line.endswith("+")
+
+
+def test_subagent_file_is_attributed_and_counted(store, tmp_path):
+    d = tmp_path / "proj" / SESSION / "subagents"
+    d.mkdir(parents=True)
+    ingest(store, d / "agent-x.jsonl", [cc_assistant("s1", 5, agentId="ax", isSidechain=True)])
+    snap = build(store, SESSION, "/p", CFG)
+    assert snap.subagents.events == 1 and snap.session_all.events == 1
+
+
+def test_clear_starts_a_window_without_deleting_history(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 5, ts="2026-12-01T10:00:00Z")])
+    before = store.totals().cost
+    store.clear(SESSION)
+    snap = build(store, SESSION, "/p", CFG)
+    assert snap.window.cost == 0 and snap.session_all.cost == before and snap.cleared
+    assert store.totals().cost == before  # history intact
+    assert store.undo_clear(SESSION)
+    assert build(store, SESSION, "/p", CFG).window.cost == before
+
+
+def test_turns_split_current_and_previous(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [
+        cc_user("one", "2026-12-01T10:00:00Z"), cc_assistant("m1", 5, ts="2026-12-01T10:00:05Z"),
+        cc_user("two", "2026-12-01T10:05:00Z"), cc_assistant("m2", 9, ts="2026-12-01T10:05:05Z"),
+    ])
+    snap = build(store, SESSION, "/p", CFG)
+    assert snap.turn.events == 1 and snap.prev_turn.events == 1
+    assert snap.turn.cost != snap.prev_turn.cost
+
+
+def test_tool_result_user_records_do_not_start_turns():
+    rec = json.dumps({"type": "user", "sessionId": SESSION, "timestamp": "2026-12-01T10:00:00Z",
+                      "message": {"role": "user", "content": [{"type": "tool_result", "content": "x"}]}})
+    _, turns = parse_claude([rec], "/x/a.jsonl", {})
+    assert turns == []
+
+
+def codex_lines(totals):
+    out = [json.dumps({"type": "session_meta", "payload": {"id": "t1", "session_id": "t1", "cwd": "/p", "model_provider": "openai"}}),
+           json.dumps({"type": "turn_context", "payload": {"model": "gpt-5.4", "turn_id": "x"}})]
+    for i, (inp, cached, outp) in enumerate(totals):
+        out.append(json.dumps({"timestamp": f"2026-12-01T10:00:0{i}.000Z", "type": "event_msg", "payload": {"type": "token_count", "info": {
+            "total_token_usage": {"input_tokens": inp, "cached_input_tokens": cached, "output_tokens": outp, "reasoning_output_tokens": 0}}}}))
+    return out
+
+
+def test_codex_uses_deltas_and_skips_repeated_snapshots():
+    lines = codex_lines([(100, 0, 5), (100, 0, 5), (300, 150, 15)])
+    ev, _ = parse_codex(lines, "rollout-x.jsonl", {})
+    assert len(ev) == 2
+    assert (ev[1].input, ev[1].cache_read, ev[1].output) == (50, 150, 10)  # input excludes cache reads
+
+
+def test_codex_resumed_history_is_not_recounted(store, tmp_path):
+    base = codex_lines([(100, 0, 5), (300, 150, 15)])
+    ingest(store, tmp_path / "rollout-a.jsonl", base)
+    ingest(store, tmp_path / "rollout-b.jsonl", base + codex_lines([(300, 150, 15)])[2:])  # forked file replays history
+    assert store.totals().events == 2
+
+
+def test_prices_are_snapshotted_with_provenance(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 5)])
+    row = store.db.execute("SELECT rate FROM events").fetchone()
+    rate = json.loads(row[0])
+    assert rate["source_url"] and rate["verified_at"] and rate["unit_prices"]["output"]
+
+
+def test_custom_rates_are_labelled_and_change_cost(store, tmp_path):
+    p = tmp_path / "a.jsonl"
+    p.write_text(cc_assistant("m1", 1000000) + "\n")
+    store.ingest_file(p, make_basis_for(), Overrides({"anthropic/claude-opus-5-5": {"output": "1", "source": "contract"}}))
+    row = store.db.execute("SELECT status, rate FROM events").fetchone()
+    assert row["status"] == "custom" and json.loads(row["rate"])["rate_source"] == "contract"
+
+
+def test_budget_warning_and_width_and_no_color(store, tmp_path, monkeypatch):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 100000)])
+    cfg = {**CFG, "budgets": {"warn_at": 0.5, "session": 0.01}}
+    snap = build(store, SESSION, "/p", cfg)
+    assert "OVER" in render(snap, cfg, "standard", color=False)
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert "\x1b" not in render(snap, {**cfg, "display": {**CFG["display"], "color": "auto"}}, "detailed")
+    narrow = render(snap, cfg, "detailed", width=24, color=False)
+    assert len(narrow) <= 24 and narrow.split(" · ")[0].lstrip("~").startswith("$")  # lowest-priority segments dropped first
+
+
+def test_money_keeps_subcent_amounts_visible():
+    assert money(Decimal("0.0042"), CFG) == "$0.0042"
+    assert money(Decimal("1.234"), CFG) == "$1.23"
+
+
+def test_purge_is_the_only_thing_that_deletes(store, tmp_path):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 5)])
+    store.clear("*")
+    assert store.totals().events == 1
+    assert store.purge() == 1 and store.totals().events == 0
+
+
+# --- installation ---------------------------------------------------------------
+
+
+@pytest.fixture
+def homes(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    monkeypatch.setenv("OCC_OBSERVE_DB", str(tmp_path / "state" / "o.sqlite3"))
+    (tmp_path / "claude").mkdir()
+    (tmp_path / "codex").mkdir()
+    return tmp_path
+
+
+def test_install_refuses_to_replace_existing_status_line(homes):
+    sp = homes / "claude" / "settings.json"
+    sp.write_text(json.dumps({"statusLine": {"type": "command", "command": "mine"}}))
+    inst.install_claude(False, False, False, False)
+    assert json.loads(sp.read_text())["statusLine"]["command"] == "mine"
+
+
+def test_install_is_idempotent_and_uninstall_restores_everything(homes):
+    sp, cp = homes / "claude" / "settings.json", homes / "codex" / "config.toml"
+    sp.write_text(json.dumps({"statusLine": {"type": "command", "command": "mine"}, "theme": "dark"}))
+    cp.write_text('[features]\nfoo = true\n\n[tui]\nstatus_line = ["model"]\n')
+    s0, c0 = json.loads(sp.read_text()), cp.read_text()
+    inst.install("all", chain=True)
+    s1, c1 = sp.read_text(), cp.read_text()
+    assert "--then" in s1 and "occ-cost" in c1
+    inst.install("all", chain=True)
+    assert (sp.read_text(), cp.read_text()) == (s1, c1)
+    inst.uninstall("all")
+    assert json.loads(sp.read_text()) == s0 and cp.read_text() == c0
+    assert not list((homes / "claude" / "commands").glob("occ-*.md"))
+
+
+def test_codex_conflicting_provider_is_not_overwritten(homes):
+    cp = homes / "codex" / "config.toml"
+    cp.write_text('[tui]\nstatus_line_provider = { server = "other", tool = "x" }\n')
+    out = inst.install_codex(False, False)
+    assert "left untouched" in "\n".join(out) and cp.read_text() == '[tui]\nstatus_line_provider = { server = "other", tool = "x" }\n'
+
+
+def test_invalid_existing_config_stops_install(homes):
+    (homes / "claude" / "settings.json").write_text("{not json")
+    assert inst.install("claude") == 1
+    assert (homes / "claude" / "settings.json").read_text() == "{not json"
