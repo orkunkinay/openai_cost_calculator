@@ -14,14 +14,32 @@ import sys
 DEFAULT_SPECS = ["openai-cost-calculator>=1.4", "git+https://github.com/orkunkinay/openai_cost_calculator"]
 
 
+def tool_bin_dirs():
+    """Where uv / pipx put executables (they may not be on PATH yet)."""
+    for cmd in (["uv", "tool", "dir", "--bin"], ["pipx", "environment", "--value", "PIPX_BIN_DIR"]):
+        if shutil.which(cmd[0]):
+            try:
+                out = subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip()
+                if out:
+                    yield out
+            except (OSError, subprocess.SubprocessError):
+                pass
+
+
 def find_occ():
     exe = shutil.which("occ")
     if exe:
         return exe
-    for d in (os.path.expanduser("~/.local/bin"), os.path.expanduser("~/.cargo/bin")):
-        cand = os.path.join(d, "occ.exe" if os.name == "nt" else "occ")
-        if os.path.exists(cand):
-            return cand
+    import sysconfig
+
+    scripts = sysconfig.get_path("scripts", f"{os.name}_user") if os.name != "nt" else None
+    for d in [*tool_bin_dirs(), os.path.expanduser("~/.local/bin"), scripts or ""]:
+        if not d:
+            continue
+        for name in ("occ", "occ.exe"):
+            cand = os.path.join(d, name)
+            if os.path.exists(cand):
+                return cand
     return None
 
 

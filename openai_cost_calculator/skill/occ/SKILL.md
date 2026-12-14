@@ -25,7 +25,7 @@ metadata:
 ```bash
 command -v occ && occ setup --help >/dev/null
 ```
-If not, run `python3 scripts/bootstrap.py` (this skill's directory; it installs with uv, pipx or pip and prints JSON). Installing `occ` is part of "set up cost tracking"; do it without asking, but report it.
+If not, run `python3 scripts/bootstrap.py` (this skill's directory; it installs with uv, pipx or pip and prints JSON). If it prints an absolute `occ` path that is not on `PATH`, use that path for every later command. Installing `occ` is part of "set up cost tracking"; do it without asking, but report it.
 
 ## Intent → command
 
