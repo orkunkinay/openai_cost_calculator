@@ -28,7 +28,14 @@ def _refresh(store: Store, cfg: dict[str, Any], days: float = 2.0, full: bool = 
     store.refresh(make_basis_for(), Overrides(cfg.get("rates", {})), since=time.time() - days * 86400, full=full)
 
 
+def _own_session() -> Optional[str]:
+    """The calling agent's own session id when it exports one (exact; no guessing)."""
+    return os.environ.get("CLAUDE_CODE_SESSION_ID") or None
+
+
 def _latest_session(store: Store, project: Optional[str]) -> Optional[str]:
+    if _own_session():
+        return _own_session()
     if project:
         row = store.db.execute("SELECT session FROM events WHERE project=? ORDER BY ts DESC LIMIT 1", (project,)).fetchone()
         if row:
@@ -320,6 +327,7 @@ def cmd_reprice(a) -> int:
 
 def cmd_reindex(a) -> int:
     cfg, store = load_config(), Store()
+    store.rescan()
     n = store.refresh(make_basis_for(), Overrides(cfg.get("rates", {})), full=True)
     print(f"scanned all logs; {n} new/updated requests")
     return 0

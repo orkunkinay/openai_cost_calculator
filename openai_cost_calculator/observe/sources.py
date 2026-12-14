@@ -15,6 +15,9 @@ from typing import Any, Iterator, Optional
 from .events import TurnStart, UsageEvent
 
 
+PARSER_VERSION = "2"  # bump when parsing rules change: stores re-read logs (dedupe keys prevent double counting)
+
+
 def parse_ts(value: Any) -> float:
     if isinstance(value, (int, float)):
         return float(value) / (1000.0 if value > 1e11 else 1.0)
@@ -60,6 +63,9 @@ def claude_is_prompt(record: dict[str, Any]) -> bool:
     """A genuine user prompt (not a tool result, meta or local-command record)."""
     if record.get("type") != "user" or record.get("isSidechain") or record.get("isMeta"):
         return False
+    origin = record.get("origin")
+    if isinstance(origin, dict) and origin.get("kind") not in (None, "human"):
+        return False  # task notifications, subagent hand-backs, peer messages
     content = (record.get("message") or {}).get("content")
     if isinstance(content, str):
         return bool(content.strip()) and not content.lstrip().startswith(("<local-command", "<command-name>"))

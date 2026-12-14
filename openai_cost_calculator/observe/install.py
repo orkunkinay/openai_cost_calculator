@@ -33,7 +33,8 @@ COMMANDS = {
 
 def occ_command() -> str:
     """Absolute command that works regardless of the agent's PATH."""
-    exe = shutil.which("occ")
+    argv0 = Path(sys.argv[0])
+    exe = str(argv0.resolve()) if argv0.stem == "occ" and argv0.exists() else shutil.which("occ")
     if exe:
         return _q(exe)
     return f"{_q(sys.executable)} -m openai_cost_calculator.observe.cli"

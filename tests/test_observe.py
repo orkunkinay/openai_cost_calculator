@@ -245,3 +245,18 @@ def test_mcp_clear_never_targets_a_thread_it_has_not_identified(homes, monkeypat
     assert "$" in p.line({"thread": {"id": "t1"}})
     assert "New measurement window" in p.tool("cost_clear", None)  # remembered from the last status line read
     assert p.store.db.execute("SELECT scope FROM windows").fetchone()[0] == "t1"
+
+
+def test_only_human_origin_records_start_turns():
+    base = {"type": "user", "sessionId": SESSION, "timestamp": "2026-12-01T10:00:00Z", "message": {"role": "user", "content": "go"}}
+    for kind, expected in (("human", 1), ("task-notification", 0), ("peer", 0)):
+        _, turns = parse_claude([json.dumps({**base, "origin": {"kind": kind}})], "/x/a.jsonl", {})
+        assert len(turns) == expected, kind
+
+
+def test_parser_upgrade_rereads_logs_without_double_counting(store, tmp_path, monkeypatch):
+    ingest(store, tmp_path / "a.jsonl", [cc_assistant("m1", 5)])
+    store.set_meta("parser", "old")
+    s2 = Store(store.path)
+    s2.ingest_file(tmp_path / "a.jsonl", make_basis_for())
+    assert s2.totals().events == 1 and s2.meta("parser")

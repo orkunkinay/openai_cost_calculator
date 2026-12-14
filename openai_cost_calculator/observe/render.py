@@ -86,7 +86,7 @@ def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str
     segs.append((amount(s.window, cfg, basis), state))  # "~" marks API-equivalent; shown once
     if mode == "compact":
         return segs
-    if s.turn is not None:
+    if s.turn is not None and (s.turn.cost != s.window.cost or s.turn.unpriced != s.window.unpriced):
         segs.append((f"turn {amount(s.turn, cfg)}", ""))
     segs.append((f"day {amount(s.day, cfg)}", ""))
     if s.cleared:

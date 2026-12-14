@@ -22,6 +22,7 @@ from typing import Any, Iterable, Optional
 from .events import TurnStart, UsageEvent
 from .pricing import price_event
 from .sources import (
+    PARSER_VERSION,
     claude_root,
     iter_claude_files,
     iter_codex_files,
@@ -102,6 +103,14 @@ class Store:
             """
         )
         self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema', ?)", (str(SCHEMA),))
+        if self.meta("parser") != PARSER_VERSION:
+            self.rescan()
+            self.set_meta("parser", PARSER_VERSION)
+
+    def rescan(self) -> None:
+        """Forget read positions and turn boundaries so logs are re-parsed; events are kept (keys dedupe)."""
+        self.db.execute("DELETE FROM sources")
+        self.db.execute("DELETE FROM turns")
 
     # --- meta ---------------------------------------------------------------
     def meta(self, key: str) -> Optional[str]:
