@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "deepinfra",
   "currency": "USD",
-  "verified_at": "2026-12-15",
+  "verified_at": "2026-12-19",
   "sources": [
     {
       "id": "deepinfra-models-api",
@@ -1760,9 +1760,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.15",
-            "cached_input": "0.0375",
-            "output": "1.875"
+            "input": "0.2",
+            "cached_input": "0.05",
+            "output": "2.5"
           }
         }
       ]
@@ -3953,6 +3953,21 @@
       ]
     },
     {
+      "id": "meta-models/Muse-Glimmer-1.5-30B",
+      "vendor": "meta-models",
+      "canonical_id": "meta-models/muse-glimmer-1.5-30b",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.04",
+            "output": "1.2"
+          }
+        }
+      ]
+    },
+    {
       "id": "meta-models/Muse-Glimmer-30B",
       "vendor": "meta-models",
       "canonical_id": "meta-models/muse-glimmer-30b",
@@ -4694,6 +4709,20 @@
       ]
     },
     {
+      "id": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+      "vendor": "nvidia",
+      "canonical_id": "nvidia/nvidia-nemotron-3.5-decision-8b-nvfp4",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.042",
+            "output": "0"
+          }
+        }
+      ]
+    },
+    {
       "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning",
       "vendor": "nvidia",
       "canonical_id": "nvidia/nvidia-nemotron-3.5-lightning",
@@ -5399,9 +5428,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.24",
-            "cached_input": "0.024",
-            "output": "0.8"
+            "input": "0.3",
+            "cached_input": "0.03",
+            "output": "1"
           }
         }
       ]

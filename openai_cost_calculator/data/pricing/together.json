@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "together",
   "currency": "USD",
-  "verified_at": "2026-12-15",
+  "verified_at": "2026-12-19",
   "sources": [
     {
       "id": "together-models-docs",
@@ -260,6 +260,53 @@
             "input": "0.2",
             "cached_input": "0.004",
             "output": "0.8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "display_name": "DeepSeek V4.1 Flash 1214",
+      "vendor": "deepseek",
+      "canonical_id": "deepseek-ai/deepseek-v4.1-flash-1214",
+      "source": "together-models-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.24",
+            "cached_input": "0.0048",
+            "output": "0.96"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast",
+      "display_name": "DeepSeek V4.1 Flash 1214 Fast",
+      "vendor": "deepseek",
+      "canonical_id": "deepseek-ai/deepseek-v4.1-flash-1214-fast",
+      "source": "together-models-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.48",
+            "cached_input": "0.0096",
+            "output": "1.92"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+      "display_name": "DeepSeek V4.1 Flash 1214 Spot",
+      "vendor": "deepseek",
+      "canonical_id": "deepseek-ai/deepseek-v4.1-flash-1214-spot",
+      "source": "together-models-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.06",
+            "output": "0.24"
           }
         }
       ]
