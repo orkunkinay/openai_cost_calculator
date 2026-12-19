@@ -168,9 +168,9 @@ def catalog():
         ("deepinfra", "zai-org/GLM-5.2", dict(input_tokens=1_000_000, output_tokens=1_000_000), D("0.5625") + D("1.8")),
         (
             "mistral",
-            "mistral-medium-latest",
+            "mistral-large-latest",
             dict(input_tokens=1_000_000, output_tokens=1_000_000, cached_input_tokens=1_000_000),
-            D("1.5") + D("7.5") + D("0.15"),
+            D("0.7") + D("2.1") + D("0.07"),
         ),
     ],
 )
