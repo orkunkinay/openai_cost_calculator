@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "deepseek",
   "currency": "USD",
-  "verified_at": "2026-11-30",
+  "verified_at": "2026-12-15",
   "sources": [
     {
       "id": "deepseek-pricing-docs",
@@ -17,10 +17,6 @@
       "id": "deepseek-flash",
       "vendor": "deepseek",
       "canonical_id": "deepseek/deepseek-flash",
-      "aliases": [
-        "deepseek-v4-flash",
-        "deepseek-v4-flash-vision-exp"
-      ],
       "source": "deepseek-pricing-docs",
       "prices": [
         {
