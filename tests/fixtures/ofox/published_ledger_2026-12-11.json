@@ -1,0 +1,44 @@
+{
+  "_about": "Facts transcribed from Ofox's own published reproduction bundle. This is billing evidence published by Ofox, not a debit observed by this project.",
+  "source": {
+    "article": "https://ofox.ai/blog/deepseek-v4-1-flash-hosted-ledger/",
+    "bundle": "https://assets.ofox.ai/blog/hosted-deepseek-flash-ledger.9a07bc5e.zip",
+    "bundle_sha256": "9a07bc5e9af5fbc341b68750a7743c1726f56bd4dc9446cdf5f40428d33046bb",
+    "retrieved": "2026-12-11",
+    "files": ["response-evidence.json", "response-retry-evidence.json", "activity.csv"]
+  },
+  "activity_display_decimals": 8,
+  "requests": [
+    {
+      "name": "first",
+      "requested_model": "ofox/deepseek-v4.1-flash",
+      "returned_model": "ofox/deepseek-v4.1-flash",
+      "response": {
+        "model": "ofox/deepseek-v4.1-flash",
+        "usage": {
+          "prompt_tokens": 403,
+          "completion_tokens": 800,
+          "total_tokens": 1203,
+          "completion_tokens_details": {"reasoning_tokens": 800}
+        }
+      },
+      "activity": {"uncached_input": 403, "cache_read": 0, "output": 800, "actual_usd": "0.00043236"}
+    },
+    {
+      "name": "retry",
+      "requested_model": "ofox/deepseek-v4.1-flash",
+      "returned_model": "ofox/deepseek-v4.1-flash",
+      "response": {
+        "model": "ofox/deepseek-v4.1-flash",
+        "usage": {
+          "prompt_tokens": 403,
+          "completion_tokens": 2088,
+          "total_tokens": 2491,
+          "prompt_tokens_details": {"cached_tokens": 384},
+          "completion_tokens_details": {"reasoning_tokens": 1997}
+        }
+      },
+      "activity": {"uncached_input": 19, "cache_read": 384, "output": 2088, "actual_usd": "0.00100544"}
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "_about": "Trimmed snapshot of GET https://api.ofox.ai/v1/models (2026-12-11, sha256 of the full response dcf8316c80b9369c84398a10a83fe2e59b70d9885b6420a338a9aa5dcb85fc1a). Only id, name, canonical_slug and pricing are kept. For ofox/ models the per-token pricing equals the list price, not the Hosted rate.",
+  "data": [
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "canonical_slug": "deepseek-v4.1-flash",
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "input_cache_read": "0.000000006"
+      }
+    },
+    {
+      "id": "ofox/deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "canonical_slug": "ofox-deepseek-v4-pro",
+      "pricing": {
+        "prompt": "0.00000132",
+        "completion": "0.00000396",
+        "input_cache_read": "0.000000044"
+      }
+    },
+    {
+      "id": "ofox/deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "canonical_slug": "ofox-deepseek-v4.1-flash",
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "input_cache_read": "0.000000006"
+      }
+    },
+    {
+      "id": "ofox/glm-5.3",
+      "name": "GLM-5.3",
+      "canonical_slug": "ofox-glm-5.3",
+      "pricing": {
+        "prompt": "0.0000014",
+        "completion": "0.0000044",
+        "input_cache_read": "0.00000026",
+        "web_search": "0.01"
+      }
+    },
+    {
+      "id": "ofox/kimi-k3",
+      "name": "Kimi K3",
+      "canonical_slug": "ofox-kimi-k3",
+      "pricing": {
+        "prompt": "0.000003",
+        "completion": "0.000015",
+        "input_cache_read": "0.0000003",
+        "web_search": "0.005"
+      }
+    },
+    {
+      "id": "ofox/kimi-k3.1-pro",
+      "name": "Kimi K3.1 Pro",
+      "canonical_slug": "ofox-kimi-k3.1-pro",
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "input_cache_read": "0.0000002",
+        "web_search": "0.005"
+      }
+    }
+  ]
+}

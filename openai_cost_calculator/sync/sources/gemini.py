@@ -115,8 +115,8 @@ def parse_cell(cell: str, kind: str, default_modalities: FrozenSet[str]) -> Tupl
     """
     text = clean_cell(cell)
     text = re.sub(r"\^[^^]*\^", _FOOTNOTE, text).replace("Same as Standard", "")
-    text = _REMARKS.sub("", text).strip()
-    if not text or text.lower() in {"not available", "free of charge"}:
+    text = _REMARKS.sub("", text).replace("\\\\", " ").strip()  # "\\" is a Markdown line break
+    if not text or text.lower() in {"not available", "free of charge"} or text.lower().startswith("not applicable"):
         return [], [], []
     raw = list(_CLAUSE.finditer(text))
     if not raw or text[: raw[0].start()].strip():
@@ -218,7 +218,32 @@ def _row_kind(label: str) -> Optional[Tuple[str, FrozenSet[str]]]:
     return None
 
 
+_HTML_ROW = re.compile(r"<tr>(.*?)</tr>", re.S | re.I)
+_HTML_CELL = re.compile(r"<t[hd]>(.*?)</t[hd]>", re.S | re.I)
+_HTML_TABLE = re.compile(r"<table>.*?</table>", re.S | re.I)
+_HEADING_ID = re.compile(r"\s*\{#[^}]*\}\s*$")
+
+
+def _pipe_tables(text: str) -> str:
+    """Rewrite HTML ``<table>`` blocks as Markdown pipe rows, one line per row.
+
+    The page switched from Markdown tables to HTML ones; cells can span several
+    lines, so each is collapsed to a single line before the row-based parser sees it.
+    """
+
+    def table(match: "re.Match[str]") -> str:
+        rows = []
+        for row in _HTML_ROW.findall(match.group(0)):
+            cells = [" ".join(c.split()) for c in _HTML_CELL.findall(row)]
+            if cells:
+                rows.append("| " + " | ".join(cells) + " |")
+        return "\n".join(rows)
+
+    return _HTML_TABLE.sub(table, text)
+
+
 def parse(text: str) -> SourceResult:
+    text = _pipe_tables(text)
     result = SourceResult()
     ids: List[str] = []
     display = ""
@@ -251,14 +276,16 @@ def parse(text: str) -> SourceResult:
         stripped = line.strip()
         if stripped.startswith("## "):
             flush()
-            ids, display, tier, problems = [], clean_cell(stripped[3:]), None, []
+            ids, display, tier, problems = [], clean_cell(_HEADING_ID.sub("", stripped[3:])), None, []
             clauses_by_tier = {}
             continue
         if not ids and stripped.startswith("*[`"):
             ids = _IDS.findall(stripped)
             continue
-        if stripped.startswith("### "):
-            tier = _TIERS.get(clean_cell(stripped[4:]).lower())
+        # Tier headings are "### Standard" or, on the current page, a bare "Standard" line.
+        heading = clean_cell(stripped[4:]) if stripped.startswith("### ") else stripped
+        if ids and (stripped.startswith("### ") or stripped.lower() in _TIERS):
+            tier = _TIERS.get(heading.lower())
             in_table = False
             continue
         if not stripped.startswith("|") or tier is None or not ids:

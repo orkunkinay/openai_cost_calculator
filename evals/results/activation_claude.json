@@ -1,0 +1,38 @@
+{
+ "spent_so_far": {
+  "runs": 4,
+  "used_occ": 4,
+  "right_command": 4,
+  "denials": 0
+ },
+ "last_turn": {
+  "runs": 4,
+  "used_occ": 4,
+  "right_command": 4,
+  "denials": 0
+ },
+ "today": {
+  "runs": 4,
+  "used_occ": 4,
+  "right_command": 4,
+  "denials": 3
+ },
+ "compare_agents": {
+  "runs": 4,
+  "used_occ": 4,
+  "right_command": 4,
+  "denials": 3
+ },
+ "pricing": {
+  "runs": 4,
+  "used_occ": 4,
+  "right_command": 1,
+  "denials": 5
+ },
+ "why_expensive": {
+  "runs": 4,
+  "used_occ": 4,
+  "right_command": 4,
+  "denials": 2
+ }
+}

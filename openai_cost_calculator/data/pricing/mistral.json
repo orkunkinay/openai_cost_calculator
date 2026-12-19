@@ -392,9 +392,7 @@
       "display_name": "Mistral Large 3",
       "vendor": "mistral",
       "canonical_id": "mistral/mistral-large-3",
-      "aliases": [
-        "mistral-large-latest"
-      ],
+      "aliases": [],
       "source": "mistral-pricing-page",
       "prices": [
         {

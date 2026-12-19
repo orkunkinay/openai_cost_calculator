@@ -68,6 +68,7 @@ def _index(prices: Iterable[PriceSet]) -> Dict[PriceKey, PriceSet]:
 
 def compare_models(old: ModelPricing, new: ModelPricing) -> ModelDiff:
     rate_changes: List[RateChange] = []
+    unpriced_changes: List[str] = []
     old_sets, new_sets = _index(old.prices), _index(new.prices)
     for key in sorted(set(old_sets) | set(new_sets), key=lambda k: describe_price_key(k)):
         label = describe_price_key(key)
@@ -77,7 +78,11 @@ def compare_models(old: ModelPricing, new: ModelPricing) -> ModelDiff:
             before, after = old_rates.get(dimension), new_rates.get(dimension)
             if before != after:
                 rate_changes.append(RateChange(label, dimension, before, after))
-    metadata = []
+        old_unpriced = sorted(old_sets[key].unpriced) if key in old_sets else []
+        new_unpriced = sorted(new_sets[key].unpriced) if key in new_sets else []
+        if old_unpriced != new_unpriced:
+            unpriced_changes.append(f"{label}: unpriced {old_unpriced} -> {new_unpriced}")
+    metadata = list(unpriced_changes)
     for attribute in ("vendor", "canonical_id", "display_name"):
         before, after = getattr(old, attribute), getattr(new, attribute)
         if before != after:

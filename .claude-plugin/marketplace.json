@@ -1,0 +1,11 @@
+{
+  "name": "openai-cost-calculator",
+  "owner": { "name": "Orkun Kinay" },
+  "plugins": [
+    {
+      "name": "occ",
+      "source": "./",
+      "description": "Install the occ skill: ask your agent to set up cost tracking, query spend, set budgets and more"
+    }
+  ]
+}

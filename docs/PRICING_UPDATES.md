@@ -31,6 +31,7 @@ exists.
 | Fireworks | `docs.fireworks.ai/serverless/pricing.md` | Markdown docs |
 | DeepInfra | `api.deepinfra.com/models/list` | JSON API |
 | Mistral | `mistral.ai/pricing/api/` | HTML |
+| Ofox Hosted (experimental) | `ofox.ai/llms-full.txt` (model sections cross-checked with its pricing table; cache and tool rates withheld as `unpriced`) | Markdown docs |
 
 LiteLLM's community table is fetched as an independent **corroborator** only.
 

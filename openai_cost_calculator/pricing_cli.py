@@ -32,7 +32,7 @@ def add_pricing_parser(subparsers: argparse._SubParsersAction) -> None:
     sub = pricing.add_subparsers(dest="pricing_command", required=True)
 
     validate = sub.add_parser("validate", help="Validate the pricing catalog and legacy CSV")
-    validate.add_argument("--file", default=str(LEGACY_CSV), help="legacy pricing CSV to validate")
+    validate.add_argument("--file", help="legacy pricing CSV to validate (default: the repository copy, when present)")
     validate.add_argument("--data-dir", help="catalog directory (default: bundled data)")
 
     cost = sub.add_parser("cost", help="Price one request")
@@ -46,6 +46,15 @@ def add_pricing_parser(subparsers: argparse._SubParsersAction) -> None:
     cost.add_argument("--service-tier")
     cost.add_argument("--region")
     cost.add_argument("--period")
+    cost.add_argument(
+        "--rate",
+        action="append",
+        default=[],
+        metavar="DIMENSION=USD",
+        help="use this rate instead of the catalog's, e.g. the rate shown in your account "
+        "(cached_input=0.0024, USD per 1M tokens); repeatable",
+    )
+    cost.add_argument("--rate-source", help="where the --rate values come from (recorded in the output)")
     cost.add_argument("--json", action="store_true")
 
     models = sub.add_parser("models", help="List priced models")
@@ -103,12 +112,17 @@ def _validate(args: argparse.Namespace) -> int:
     try:
         catalog = _catalog(args.data_dir)
         models = sum(len(data.models) for data in map(catalog.get, catalog.provider_ids()) if data)
-        rows = validate_pricing_file(args.file)
+        # The legacy CSV lives in the repository, not in installed packages.
+        csv_path = args.file or (str(LEGACY_CSV) if LEGACY_CSV.exists() else None)
+        rows = validate_pricing_file(csv_path) if csv_path else None
     except (OSError, ValueError, PricingError) as exc:
         print(f"pricing validation failed: {exc}", file=sys.stderr)
         return 1
     print(f"Pricing catalog valid: {models} models across {len(catalog.provider_ids())} providers")
-    print(f"Pricing data valid: {rows} model/date entries in {args.file}")
+    if csv_path is None:
+        print("Legacy CSV not present (installed package); pass --file to validate one")
+    else:
+        print(f"Pricing data valid: {rows} model/date entries in {csv_path}")
     return 0
 
 
@@ -117,6 +131,13 @@ def _cost(args: argparse.Namespace) -> int:
     from .catalog import PricingError
     from .catalog.io import format_decimal
 
+    overrides = {}
+    for spec in args.rate:
+        dimension, sep, value = spec.partition("=")
+        if not sep or not dimension.strip():
+            print(f"error: --rate expects DIMENSION=USD, got {spec!r}", file=sys.stderr)
+            return 2
+        overrides[dimension.strip()] = value.strip()
     try:
         cost = calculate_cost(
             args.provider,
@@ -129,6 +150,8 @@ def _cost(args: argparse.Namespace) -> int:
             service_tier=args.service_tier,
             region=args.region,
             period=args.period,
+            rate_overrides=overrides or None,
+            rate_source=args.rate_source,
         )
     except PricingError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -143,6 +166,8 @@ def _cost(args: argparse.Namespace) -> int:
                     "conditions": dict(cost.conditions),
                     "items": {i.dimension: format_decimal(i.cost) for i in cost.items},
                     "assumptions": list(cost.assumptions),
+                    "rate_overrides": {k: format_decimal(v) for k, v in cost.rate_overrides.items()},
+                    "rate_source": cost.rate_source,
                     "source": cost.source_url,
                     "verified_at": cost.verified_at.isoformat() if cost.verified_at else None,
                 },
@@ -150,11 +175,13 @@ def _cost(args: argparse.Namespace) -> int:
             )
         )
         return 0
-    print(f"{cost.provider} / {cost.resolved_model}: ${cost.rounded(8)}")
+    exact = "" if cost.rounded(8) == cost.total else f" (exactly ${format_decimal(cost.total)})"
+    print(f"{cost.provider} / {cost.resolved_model}: ${cost.rounded(8)}{exact}")
     for item in cost.items:
+        origin = "  [your rate]" if item.rate_origin == "override" else ""
         print(
             f"  {item.dimension:<18} {item.quantity:>12,} x "
-            f"${format_decimal(item.unit_price)}/{item.unit} = ${format_decimal(item.cost)}"
+            f"${format_decimal(item.unit_price)}/{item.unit} = ${format_decimal(item.cost)}{origin}"
         )
     conditions = ", ".join(f"{k}={v}" for k, v in cost.conditions.items())
     print(f"  conditions: {conditions}")
@@ -178,14 +205,18 @@ def _models(args: argparse.Namespace) -> int:
 def _providers(args: argparse.Namespace) -> int:
     from .api import list_providers
     from .catalog import bundled_catalog
+    from .providers import EXPERIMENTAL_PROVIDERS_ENV, is_provider_enabled
 
     catalog = bundled_catalog()
-    for spec in list_providers():
+    for spec in list_providers(include_experimental=True):
         data = catalog.get(spec.id)
         count = len(data.models) if data else 0
         verified = data.verified_at.isoformat() if data and data.verified_at else "never"
         aliases = f" (aliases: {', '.join(spec.aliases)})" if spec.aliases else ""
         print(f"{spec.id:<11} {count:>4} models, verified {verified}  {spec.display_name}{aliases}")
+        if spec.experimental:
+            state = "enabled" if is_provider_enabled(spec.id) else f"disabled; enable with {EXPERIMENTAL_PROVIDERS_ENV}"
+            print(f"{'':<11} experimental ({state}): {spec.status_note}")
     return 0
 
 

@@ -91,8 +91,18 @@ def test_database_cli_inspects_and_resets_concurrent_state(tmp_path: Path, capsy
     assert main(["database", "reset", str(path), "--yes"]) == 0
 
 
-def test_pricing_validate_cli_and_incompatible_proxy_config(capsys):
+def test_pricing_validate_without_the_repository_csv_checks_the_catalog(capsys, monkeypatch):
+    from openai_cost_calculator import pricing_cli
+
+    monkeypatch.setattr(pricing_cli, "LEGACY_CSV", Path("/nonexistent/gpt_pricing_data.csv"))
     assert main(["pricing", "validate"]) == 0
+    out = capsys.readouterr().out
+    assert "Pricing catalog valid" in out and "Legacy CSV not present" in out
+
+
+def test_pricing_validate_cli_and_incompatible_proxy_config(capsys):
+    legacy_csv = Path(__file__).resolve().parents[1] / "data" / "gpt_pricing_data.csv"
+    assert main(["pricing", "validate", "--file", str(legacy_csv)]) == 0
     assert "Pricing data valid" in capsys.readouterr().out
 
     assert main(

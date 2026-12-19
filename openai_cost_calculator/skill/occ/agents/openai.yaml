@@ -1,0 +1,6 @@
+interface:
+  display_name: "OCC cost tracking"
+  short_description: "Set up and query AI coding-agent spend with OpenAI Cost Calculator"
+  default_prompt: "Set up cost tracking for my coding agents and show me what I've spent today."
+policy:
+  allow_implicit_invocation: true

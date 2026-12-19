@@ -106,30 +106,29 @@ def test_fireworks_missing_batch_rule_is_flagged():
 # --------------------------------------------------------------------------- Mistral
 
 
-def test_mistral_cards_and_service_wide_modifiers():
+def test_mistral_family_tables_and_regional_modifier():
     models, issues = _models(mistral.parse(_text("mistral_pricing.html")))
-    assert issues == []
-    medium = models["mistral-medium-3-5"]
-    assert _rates(medium) == {"input": D("1.5"), "output": D("7.5"), "cached_input": D("0.15")}
-    assert _rates(medium, service_tier="batch")["output"] == D("3.75")
-    assert _rates(medium, region="eu")["input"] == D("1.65")
-    assert "mistral-medium-latest" in medium.aliases
+    assert [i for i in issues if i.blocking] == []
+    large = models["mistral-large-4"]
+    assert _rates(large) == {"input": D("0.7"), "output": D("2.1"), "cached_input": D("0.07")}
+    assert _rates(large, region="eu")["input"] == D("0.77")
+    assert "mistral-large-latest" in large.aliases
+    assert _rates(models["mistral-small-4"]) == {"input": D("0.15"), "output": D("0.6")}  # "-" cached price
     assert _rates(models["mistral-embed"]) == {"input": D("0.1")}
-    assert "voxtral-small" not in models  # audio priced per minute
-    assert models["glm-5-2"].canonical_id is None  # third-party model hosted by Mistral
+    assert "ocr-3" not in models and not any(m.startswith("voxtral") for m in models)  # priced per page/minute
+    assert models["glm-5-4"].canonical_id is None  # third-party model hosted by Mistral
+    assert all("batch" not in p.conditions.get("service_tier", "") for m in models.values() for p in m.prices)
 
 
-@pytest.mark.parametrize("license_badge", ["Modified MIT", "Apache 2.0", "CC BY-NC 4.0"])
-def test_mistral_license_badges_are_not_model_names(license_badge):
-    page = (
-        f"<p>Mistral Medium 3.5</p><p>{license_badge}</p>"
-        "<p>Merged dense model unifying instruction, reasoning, and coding.</p>"
-        "<p>Text-to-text</p><p>Input (/M tokens)</p><p>$1.5</p>"
-        "<p>Output (/M tokens)</p><p>$7.5</p>"
-    )
+def test_mistral_batch_sentence_still_generates_half_price_when_present():
+    page = _text("mistral_pricing.html") + "<p>Batch</p><p>High-volume processing, at half price</p>"
     models, _ = _models(mistral.parse(page))
-    assert set(models) == {"mistral-medium-3-5"}
-    assert _rates(models["mistral-medium-3-5"])["input"] == D("1.5")
+    assert _rates(models["mistral-large-4"], service_tier="batch")["output"] == D("1.05")
+
+
+def test_mistral_old_card_layout_is_flagged_not_guessed():
+    result = mistral.parse("<p>Mistral Medium 3.5</p><p>Input (/M tokens)</p><p>$1.5</p><p>Output (/M tokens)</p><p>$7.5</p>")
+    assert result.models == [] and any(i.blocking for i in result.issues)
 
 
 def test_mistral_missing_modifier_sentence_is_flagged_not_guessed():

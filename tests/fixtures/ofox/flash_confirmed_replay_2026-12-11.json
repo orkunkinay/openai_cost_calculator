@@ -1,0 +1,21 @@
+{
+  "_about": "Historical, route-specific rates that Ofox confirmed for one published replay. They are the rates the production Hosted route showed on 2026-12-11; Ofox bills at the rate shown in the account at call time, so they do not establish the rate for any other account, date, route or model, and they are not applied to the catalog.",
+  "route": "ofox/deepseek-v4.1-flash",
+  "environment": "Ofox Hosted production route",
+  "date": "2026-12-11",
+  "rates_usd_per_million": {
+    "input": "0.12",
+    "cached_input": "0.0024",
+    "output": "0.48"
+  },
+  "evidence": {
+    "published": "https://ofox.ai/blog/deepseek-v4-1-flash-hosted-ledger/ (\"On December 11, 2026, the production Hosted route showed USD 0.12 for uncached input, 0.0024 for cache reads, and 0.48 for output, each per million tokens.\")",
+    "provider_confirmed": "Ofox correspondence, 2026-12-11: confirmed 0.12 / 0.0024 / 0.48 for this replay; the applicable rate is the one shown in the account at call time; other cache rates, cache writes, search fees, minimums and the rounding rule are not verified.",
+    "billing": "Two Activity rows in Ofox's reproduction bundle (published_ledger_2026-12-11.json); published by Ofox, not observed by this project."
+  },
+  "ledger_fixture": "published_ledger_2026-12-11.json",
+  "expected": {
+    "first": {"unrounded_usd": "0.00043236", "activity_usd": "0.00043236"},
+    "retry": {"unrounded_usd": "0.0010054416", "activity_usd": "0.00100544"}
+  }
+}

@@ -20,12 +20,17 @@ def price_set(
     min_input_tokens: int = 0,
     effective_from: Optional[date] = None,
     effective_until: Optional[date] = None,
+    unpriced: Iterable[str] = (),
 ) -> Optional[PriceSet]:
-    """Build a price set, dropping unpriced dimensions; ``None`` if nothing is priced.
+    """Build a price set, dropping ``None`` rates; ``None`` if nothing is priced.
 
     ``standard`` is the implicit service tier and is therefore not stored.
+    ``unpriced`` names dimensions the provider bills at a rate that is not
+    verified yet (see :attr:`PriceSet.unpriced`); a dimension listed there is
+    never also priced, even if ``rates`` has a value for it.
     """
-    kept: Dict[str, Decimal] = {k: v for k, v in rates.items() if v is not None}
+    withheld = frozenset(unpriced)
+    kept: Dict[str, Decimal] = {k: v for k, v in rates.items() if v is not None and k not in withheld}
     if not kept:
         return None
     conditions: Dict[str, str] = {}
@@ -41,6 +46,7 @@ def price_set(
         min_input_tokens=min_input_tokens,
         effective_from=effective_from,
         effective_until=effective_until,
+        unpriced=withheld,
     )
 
 

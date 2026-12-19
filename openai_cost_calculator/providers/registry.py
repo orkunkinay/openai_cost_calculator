@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import re
+import threading
 from datetime import datetime, timezone
-from typing import Dict, Iterable, List, Mapping, Optional, Tuple
+from typing import Dict, Iterable, List, Mapping, Optional, Set, Tuple
 
-from ..catalog.errors import UnknownProviderError
+from ..catalog.errors import ProviderNotEnabledError, UnknownProviderError
 from .base import ModelHints, Preferences, ProviderSpec, generic_candidates
 
 # --------------------------------------------------------------------------- Amazon Bedrock
@@ -220,6 +222,25 @@ PROVIDERS: Tuple[ProviderSpec, ...] = (
         pricing_url="https://mistral.ai/pricing/api/",
         aliases=("mistral-ai", "mistralai"),
     ),
+    ProviderSpec(
+        id="ofox",
+        display_name="Ofox Hosted (OfoxAI)",
+        pricing_url="https://ofox.ai/hosted",
+        aliases=("ofoxai", "ofox-ai", "ofox-hosted"),
+        # Only the ``ofox/`` Hosted route is in the catalog.  Its ids never
+        # match Ofox Standard ids (``deepseek/...``) or bare upstream names,
+        # which bill at different rates, so no identifier hook is needed.
+        notes="Prices the ofox/... Hosted route only; Ofox Standard model ids are not covered.",
+        status="experimental",
+        status_note=(
+            "Ofox bills at the rates shown in the account at call time. Uncached input and output use "
+            "Ofox's published rates; cache reads, cache writes and web search are unverified, so usage "
+            "that includes them raises UnpricedUsageError unless you pass your account's rate with "
+            "rate_overrides. No minimum charge or billing rounding is applied (Ofox publishes neither), "
+            "and no estimate has been reconciled with a debit observed by this project. "
+            "See docs/providers/ofox.md."
+        ),
+    ),
 )
 
 _BY_ID: Dict[str, ProviderSpec] = {spec.id: spec for spec in PROVIDERS}
@@ -249,3 +270,57 @@ def provider_ids() -> Tuple[str, ...]:
 
 def iter_providers() -> Iterable[ProviderSpec]:
     return iter(PROVIDERS)
+
+
+# --------------------------------------------------------------------------- experimental opt-in
+
+#: Comma- or space-separated provider ids (or aliases) to enable for the process.
+EXPERIMENTAL_PROVIDERS_ENV = "OPENAI_COST_CALCULATOR_EXPERIMENTAL_PROVIDERS"
+
+_ENABLED: Set[str] = set()
+_ENABLED_LOCK = threading.Lock()
+
+
+def _enabled_by_environment() -> Set[str]:
+    # Read on every call so the setting can change at run time (and in tests);
+    # unknown names are ignored rather than failing at import time.
+    names = re.split(r"[,\s]+", os.environ.get(EXPERIMENTAL_PROVIDERS_ENV, ""))
+    return {_BY_ALIAS[_normalize(n)].id for n in names if n and _normalize(n) in _BY_ALIAS}
+
+
+def enable_experimental_provider(name: str) -> ProviderSpec:
+    """Opt in to pricing with an experimental provider for this process.
+
+    Experimental providers have pricing that is not fully verified (see
+    :attr:`ProviderSpec.status_note`); results may still raise
+    :class:`~..catalog.errors.UnpricedUsageError` for the unverified parts.
+    Enabling a stable provider is a no-op.
+    """
+    spec = get_provider(name)
+    with _ENABLED_LOCK:
+        _ENABLED.add(spec.id)
+    return spec
+
+
+def disable_experimental_provider(name: str) -> None:
+    """Undo :func:`enable_experimental_provider` (the environment variable still applies)."""
+    spec = get_provider(name)
+    with _ENABLED_LOCK:
+        _ENABLED.discard(spec.id)
+
+
+def is_provider_enabled(name: str) -> bool:
+    spec = get_provider(name)
+    if not spec.experimental:
+        return True
+    with _ENABLED_LOCK:
+        if spec.id in _ENABLED:
+            return True
+    return spec.id in _enabled_by_environment()
+
+
+def require_enabled(spec: ProviderSpec) -> ProviderSpec:
+    """Raise :class:`ProviderNotEnabledError` unless ``spec`` may price requests."""
+    if not is_provider_enabled(spec.id):
+        raise ProviderNotEnabledError(spec.id, spec.display_name, spec.status_note, EXPERIMENTAL_PROVIDERS_ENV)
+    return spec

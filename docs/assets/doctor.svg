@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="708" height="313" viewBox="0 0 708 313" role="img" aria-label="occ doctor">
+<rect width="708" height="313" rx="10" fill="#1e1e2e"/>
+<circle cx="20" cy="18" r="5.5" fill="#f38ba8"/><circle cx="40" cy="18" r="5.5" fill="#f9e2af"/><circle cx="60" cy="18" r="5.5" fill="#a6e3a1"/>
+<text x="354.0" y="22" fill="#6c7086" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">occ doctor</text>
+<text x="18" y="48" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6">$ occ doctor</tspan></text>
+<text x="18" y="67" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ ledger: ~/state/observe.sqlite3 (29 requests)</tspan></text>
+<text x="18" y="86" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ claude: binary: 2.1.346 (Claude Code)</tspan></text>
+<text x="18" y="105" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">! claude: status line: not installed</tspan></text>
+<text x="18" y="124" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">    fix: occ install claude</tspan></text>
+<text x="18" y="143" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ claude: transcripts: ~/claude/projects</tspan></text>
+<text x="18" y="162" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ claude: billing basis: API key: figures are estimated API charges</tspan></text>
+<text x="18" y="181" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ codex: binary: codex-cli 0.175.0</tspan></text>
+<text x="18" y="200" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">! codex: status line provider: not installed</tspan></text>
+<text x="18" y="219" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">    fix: occ install codex</tspan></text>
+<text x="18" y="238" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ codex: billing basis: API key: estimated charges</tspan></text>
+<text x="18" y="257" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ pricing: coverage: every recorded request has a price</tspan></text>
+<text x="18" y="276" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">✓ pricing: catalog freshness: newest price verification 2026-11-23 (21 days ago)</tspan></text>
+</svg>
