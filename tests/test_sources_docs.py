@@ -322,3 +322,29 @@ def test_gemini_not_available_paid_cells_do_not_break_parsing():
     )
     result = gemini.parse(page)
     assert [m.id for m in result.models] == ["gemini-y"] and result.issues == []
+
+
+def test_gemini_html_tables_and_bare_tier_headings():
+    # The page now renders tables as HTML and tier names as plain lines; a source
+    # that parsed this to zero models once failed the weekly sync.
+    page = (
+        "## Gemini Z {#gemini-z}\n\n*[`gemini-z`](/docs/models/gemini-z)*\n\nStandard\n\n<table>\n<thead>\n<tr>\n<th>\n\nFeature\n\n</th>\n"
+        "<th>\n\nFree Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD\n\n</th>\n</tr>\n</thead>\n<tbody>\n"
+        "<tr>\n<th>\n\nInput price\n\n</th>\n<th>\n\nNot available\n\n</th>\n<th>\n\n$4.00\n\n</th>\n</tr>\n"
+        "<tr>\n<td>\n\nOutput price (including thinking tokens)\n\n</td>\n<td>\n\nNot available\n\n</td>\n<td>\n\n$20.00\n\n</td>\n</tr>\n"
+        "<tr>\n<td>\n\nContext caching price\n\n</td>\n<td>\n\nNot available\n\n</td>\n<td>\n\n$0.20   \n"
+        "Implicit caching only (explicit caching is not supported).\n\n</td>\n</tr>\n</tbody>\n</table>\n"
+    )
+    result = gemini.parse(page)
+    assert result.issues == []
+    (model,) = result.models
+    assert model.id == "gemini-z" and model.display_name == "Gemini Z"
+    assert {k: str(v) for k, v in model.prices[0].rates.items()} == {"input": "4.00", "output": "20.00", "cached_input": "0.20"}
+
+
+def test_gemini_markdown_line_breaks_and_not_applicable_cells():
+    clauses, problems, _ = gemini.parse_cell(
+        "$1.00 through December 31, 2026. \\\\ $2.00 starting January 1, 2027.", "input", frozenset()
+    )
+    assert problems == [] and len(clauses) == 2
+    assert gemini.parse_cell("Not applicable (0 output tokens)", "output", frozenset()) == ([], [], [])
