@@ -51,8 +51,10 @@ def render_markdown(outcomes: Sequence[ProviderOutcome], *, today: date) -> str:
             for decision in o.applied:
                 lines.append(f"- **{decision.diff.model_id}** ({decision.diff.kind})")
                 if decision.diff.kind == "added" and decision.diff.new is not None:
-                    base = decision.diff.new.prices[0].rates
-                    rendered = ", ".join(f"{k} {format_decimal(v)}" for k, v in base.items())
+                    base = decision.diff.new.prices[0]
+                    rendered = ", ".join(f"{k} {format_decimal(v)}" for k, v in base.rates.items())
+                    if base.unpriced:
+                        rendered += f"; unpriced (unverified): {', '.join(sorted(base.unpriced))}"
                     lines.append(f"  - {rendered}")
                 lines += [f"  - {change}" for change in decision.diff.rate_changes]
                 lines += [f"  - {change}" for change in decision.diff.metadata_changes]

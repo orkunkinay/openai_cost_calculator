@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
-from typing import Dict, Mapping, Optional, Tuple
+from typing import Dict, FrozenSet, Mapping, Optional, Tuple
 
 #: Condition keys a price set may be qualified by.  Each is a real variation
 #: observed in provider pricing: service tiers (batch/flex/priority), deployment
@@ -59,6 +59,12 @@ class PriceSet:
     effective_from: Optional[date] = None
     #: Exclusive end date.
     effective_until: Optional[date] = None
+    #: Dimensions the provider bills but whose rate is not (yet) verified.
+    #: Unlike a dimension that is merely absent, an unpriced dimension never
+    #: falls back to another rate, and usage that includes it cannot be given
+    #: a total: see :class:`~.errors.UnpricedUsageError`.  This is how the
+    #: catalog says "unknown", as distinct from an explicit ``0`` rate.
+    unpriced: FrozenSet[str] = frozenset()
 
     def is_effective(self, on: date) -> bool:
         if self.effective_from is not None and on < self.effective_from:

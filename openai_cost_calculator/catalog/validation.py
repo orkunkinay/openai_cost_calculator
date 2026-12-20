@@ -32,6 +32,11 @@ def validate_price_set(price_set: PriceSet, *, where: str) -> None:
             raise CatalogValidationError(
                 f"{where}: rate {dimension!r} must be a finite non-negative Decimal, got {rate!r}"
             )
+    for dimension in price_set.unpriced:
+        if dimension not in DIMENSIONS:
+            raise CatalogValidationError(f"{where}: unknown unpriced dimension {dimension!r}")
+        if dimension in price_set.rates:
+            raise CatalogValidationError(f"{where}: {dimension!r} is both priced and unpriced")
     for key, value in price_set.conditions.items():
         if key not in CONDITION_KEYS:
             raise CatalogValidationError(f"{where}: unknown condition {key!r}; allowed: {', '.join(CONDITION_KEYS)}")

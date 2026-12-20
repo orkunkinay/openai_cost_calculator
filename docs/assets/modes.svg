@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="666" height="218" viewBox="0 0 666 218" role="img" aria-label="Claude Code status line: compact, standard, detailed">
+<rect width="666" height="218" rx="10" fill="#1e1e2e"/>
+<circle cx="20" cy="18" r="5.5" fill="#f38ba8"/><circle cx="40" cy="18" r="5.5" fill="#f9e2af"/><circle cx="60" cy="18" r="5.5" fill="#a6e3a1"/>
+<text x="333.0" y="22" fill="#6c7086" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">Claude Code status line: compact, standard, detailed</text>
+<text x="18" y="48" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6"># display.mode = compact</tspan></text>
+<text x="18" y="67" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">  </tspan><tspan fill="#a6e3a1">$0.52</tspan></text>
+<text x="18" y="86" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"></text>
+<text x="18" y="105" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6"># display.mode = standard</tspan></text>
+<text x="18" y="124" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">  </tspan><tspan fill="#a6e3a1">$0.52</tspan><tspan fill="#cdd6f4"> · turn $0.13 · day $0.66</tspan></text>
+<text x="18" y="143" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"></text>
+<text x="18" y="162" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6"># display.mode = detailed</tspan></text>
+<text x="18" y="181" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">  </tspan><tspan fill="#a6e3a1">$0.52</tspan><tspan fill="#cdd6f4"> · turn $0.13 · day $0.66 · </tspan><tspan fill="#cdd6f4" opacity="0.6">prev $0.18</tspan><tspan fill="#cdd6f4"> · proj $0.66 · agents $0.0006</tspan></text>
+</svg>

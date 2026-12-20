@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="951" height="313" viewBox="0 0 951 313" role="img" aria-label="occ clear: a new window, history untouched">
+<rect width="951" height="313" rx="10" fill="#1e1e2e"/>
+<circle cx="20" cy="18" r="5.5" fill="#f38ba8"/><circle cx="40" cy="18" r="5.5" fill="#f9e2af"/><circle cx="60" cy="18" r="5.5" fill="#a6e3a1"/>
+<text x="475.5" y="22" fill="#6c7086" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">occ clear: a new window, history untouched</text>
+<text x="18" y="48" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6">$ occ clear</tspan></text>
+<text x="18" y="67" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">New measurement window started for c0ffee01-aaaa. History is untouched; `occ history` still shows everything.</tspan></text>
+<text x="18" y="86" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"></text>
+<text x="18" y="105" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6"># status line afterwards</tspan></text>
+<text x="18" y="124" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">  </tspan><tspan fill="#a6e3a1">$0.00</tspan><tspan fill="#cdd6f4"> · day $0.66 · </tspan><tspan fill="#cdd6f4" opacity="0.6">sess $0.52</tspan></text>
+<text x="18" y="143" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"></text>
+<text x="18" y="162" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6">$ occ history --by day --days 7</tspan></text>
+<text x="18" y="181" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">day               cost  requests    tokens</tspan></text>
+<text x="18" y="200" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">2026-12-11       $0.93         6    418.5k</tspan></text>
+<text x="18" y="219" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">2026-12-12       $0.25         3    134.3k</tspan></text>
+<text x="18" y="238" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">2026-12-13       $0.65         6    276.0k</tspan></text>
+<text x="18" y="257" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">2026-12-14       $0.66        14    723.1k</tspan></text>
+<text x="18" y="276" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">total            $2.50</tspan></text>
+</svg>

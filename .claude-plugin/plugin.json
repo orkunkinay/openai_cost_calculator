@@ -1,0 +1,9 @@
+{
+  "name": "occ",
+  "description": "Set up and query cost tracking for AI coding agents with OpenAI Cost Calculator",
+  "version": "1.4.0",
+  "author": { "name": "Orkun Kinay" },
+  "homepage": "https://github.com/orkunkinay/openai_cost_calculator",
+  "license": "MIT",
+  "skills": "./skills"
+}

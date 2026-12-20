@@ -121,7 +121,7 @@ def _absorb_subsets(prices: Tuple[PriceSet, ...]) -> Tuple[PriceSet, ...]:
     for candidate in prices:
         absorbed = False
         for index, existing in enumerate(kept):
-            if not _same_slot(existing, candidate):
+            if not _same_slot(existing, candidate) or existing.unpriced != candidate.unpriced:
                 continue
             shared = set(existing.rates) & set(candidate.rates)
             if any(existing.rates[d] != candidate.rates[d] for d in shared):

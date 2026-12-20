@@ -10,7 +10,7 @@ underneath and how to adopt the new API.
 | | Original API | Provider-agnostic API |
 | --- | --- | --- |
 | Entry points | `estimate_cost(response)`, `estimate_cost_typed(response)` | `calculate_cost(provider, model, ...)`, `estimate_response_cost(response, provider=...)` |
-| Providers | OpenAI-protocol responses (plus `google/` Gemini rows) | 13 billing providers |
+| Providers | OpenAI-protocol responses (plus `google/` Gemini rows) | 13 billing providers, plus experimental opt-in providers |
 | Result | `CostBreakdown` (uncached prompt / cached prompt / completion) | `Cost`: itemized by dimension, conditions, assumptions, provenance |
 | Prices | `data/gpt_pricing_data.csv`, fetched from GitHub, 24h cache | catalog bundled in the package, no network |
 | Tiers/regions/time | long-context tiers only | tiers, service tiers, regions, periods, effective dates |

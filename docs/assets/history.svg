@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="498" height="313" viewBox="0 0 498 313" role="img" aria-label="occ history">
+<rect width="498" height="313" rx="10" fill="#1e1e2e"/>
+<circle cx="20" cy="18" r="5.5" fill="#f38ba8"/><circle cx="40" cy="18" r="5.5" fill="#f9e2af"/><circle cx="60" cy="18" r="5.5" fill="#a6e3a1"/>
+<text x="249.0" y="22" fill="#6c7086" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">occ history</text>
+<text x="18" y="48" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6">$ occ history --by model --days 7</tspan></text>
+<text x="18" y="67" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">model                   cost  requests    tokens</tspan></text>
+<text x="18" y="86" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">claude-haiku-5-5     $0.0006         1     21.5k</tspan></text>
+<text x="18" y="105" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">claude-opus-5-5        $2.11        21      1.3M</tspan></text>
+<text x="18" y="124" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">gpt-5.4                $0.39         7    228.3k</tspan></text>
+<text x="18" y="143" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">total                  $2.50</tspan></text>
+<text x="18" y="162" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"></text>
+<text x="18" y="181" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4" opacity="0.6">$ occ history --by project</tspan></text>
+<text x="18" y="200" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">project                        cost  requests    tokens</tspan></text>
+<text x="18" y="219" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">/home/dev/acme-api            $1.59        20      1.1M</tspan></text>
+<text x="18" y="238" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">/home/dev/data-pipeline       $0.25         3    134.3k</tspan></text>
+<text x="18" y="257" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">/home/dev/web-dashboard       $0.65         6    276.0k</tspan></text>
+<text x="18" y="276" xml:space="preserve" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="14"><tspan fill="#cdd6f4">total                         $2.50</tspan></text>
+</svg>
