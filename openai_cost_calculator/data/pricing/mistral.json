@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "mistral",
   "currency": "USD",
-  "verified_at": "2026-09-23",
+  "verified_at": "2026-12-21",
   "sources": [
     {
       "id": "mistral-pricing-page",
@@ -106,6 +106,30 @@
       ]
     },
     {
+      "id": "deepseek-v4-1-flash-1017",
+      "display_name": "DeepSeek V4.1 Flash 1017",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.007",
+            "output": "1.2"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.33",
+            "cached_input": "0.0077",
+            "output": "1.32"
+          }
+        }
+      ]
+    },
+    {
       "id": "glm-5-2",
       "display_name": "GLM 5.2",
       "source": "mistral-pricing-page",
@@ -191,6 +215,102 @@
             "input": "0.7",
             "cached_input": "0.07",
             "output": "2.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "glm-5-3-flash",
+      "display_name": "GLM 5.3 Flash",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.15",
+            "cached_input": "0.03",
+            "output": "0.5"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.165",
+            "cached_input": "0.033",
+            "output": "0.55"
+          }
+        }
+      ]
+    },
+    {
+      "id": "glm-5-4",
+      "display_name": "GLM-5.4",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.4",
+            "cached_input": "0.18",
+            "output": "4.4"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "1.54",
+            "cached_input": "0.198",
+            "output": "4.84"
+          }
+        }
+      ]
+    },
+    {
+      "id": "magistral-medium",
+      "display_name": "Magistral Medium",
+      "vendor": "mistral",
+      "canonical_id": "mistral/magistral-medium",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "2",
+            "output": "5"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "2.2",
+            "output": "5.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "magistral-small",
+      "display_name": "Magistral Small",
+      "vendor": "mistral",
+      "canonical_id": "mistral/magistral-small",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.5",
+            "output": "1.5"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.55",
+            "output": "1.65"
           }
         }
       ]
@@ -346,6 +466,82 @@
       ]
     },
     {
+      "id": "mistral-5-flash",
+      "display_name": "Mistral 5 Flash",
+      "vendor": "mistral",
+      "canonical_id": "mistral/mistral-5-flash",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.21",
+            "cached_input": "0.025",
+            "output": "0.6"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.231",
+            "cached_input": "0.0275",
+            "output": "0.66"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mistral-5-nano",
+      "display_name": "Mistral 5 Nano",
+      "vendor": "mistral",
+      "canonical_id": "mistral/mistral-5-nano",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.105",
+            "cached_input": "0.0125",
+            "output": "0.3"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.1155",
+            "cached_input": "0.01375",
+            "output": "0.33"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mistral-7b",
+      "display_name": "Mistral 7B",
+      "vendor": "mistral",
+      "canonical_id": "mistral/mistral-7b",
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.25",
+            "output": "0.25"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.275",
+            "output": "0.275"
+          }
+        }
+      ]
+    },
+    {
       "id": "mistral-embed",
       "display_name": "Mistral Embed",
       "vendor": "mistral",
@@ -392,7 +588,6 @@
       "display_name": "Mistral Large 3",
       "vendor": "mistral",
       "canonical_id": "mistral/mistral-large-3",
-      "aliases": [],
       "source": "mistral-pricing-page",
       "prices": [
         {
@@ -431,6 +626,35 @@
             "input": "0.25",
             "cached_input": "0.025",
             "output": "0.75"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mistral-large-4",
+      "display_name": "Mistral Large 4",
+      "vendor": "mistral",
+      "canonical_id": "mistral/mistral-large-4",
+      "aliases": [
+        "mistral-large-latest"
+      ],
+      "source": "mistral-pricing-page",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.7",
+            "cached_input": "0.07",
+            "output": "2.1"
+          }
+        },
+        {
+          "conditions": {
+            "region": "eu"
+          },
+          "rates": {
+            "input": "0.77",
+            "cached_input": "0.077",
+            "output": "2.31"
           }
         }
       ]

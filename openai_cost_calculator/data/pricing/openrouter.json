@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "openrouter",
   "currency": "USD",
-  "verified_at": "2026-12-19",
+  "verified_at": "2026-12-21",
   "sources": [
     {
       "id": "openrouter-models-api",
@@ -1712,9 +1712,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.3",
-            "cached_input": "0.006",
-            "output": "1.2"
+            "input": "0.13",
+            "cached_input": "0.002",
+            "output": "0.59"
           }
         }
       ]
@@ -1798,9 +1798,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.05",
-            "cached_input": "0",
-            "output": "0.15"
+            "input": "0.045",
+            "cached_input": "0.002",
+            "output": "0.196"
           }
         }
       ]
@@ -3007,9 +3007,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.05625",
-            "cached_input": "0.028125",
-            "output": "0.16875"
+            "input": "0.075",
+            "cached_input": "0.0375",
+            "output": "0.225"
           }
         }
       ]
@@ -4238,9 +4238,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.15",
-            "cached_input": "0.015",
-            "output": "0.6"
+            "input": "0.075",
+            "cached_input": "0.0075",
+            "output": "0.3"
           }
         }
       ]
@@ -4856,9 +4856,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.5",
-            "cached_input": "0.15",
-            "output": "2.5"
+            "input": "0.6",
+            "cached_input": "0.1",
+            "output": "3"
           }
         }
       ]
@@ -4951,6 +4951,22 @@
             "input": "0.372",
             "cached_input": "0.1",
             "output": "5.583"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moonshotai/kimi-k3.1-pro:tee",
+      "display_name": "MoonshotAI: Kimi K3.1 Pro (TEE)",
+      "vendor": "moonshotai",
+      "canonical_id": "moonshotai/kimi-k3.1-pro",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "4",
+            "cached_input": "0.4",
+            "output": "20"
           }
         }
       ]
@@ -9228,9 +9244,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.1",
-            "cached_input": "0.035",
-            "output": "0.89"
+            "input": "0.117",
+            "cached_input": "0.105",
+            "output": "0.878"
           }
         }
       ]
@@ -9493,9 +9509,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.075",
-            "cached_input": "0.0204",
-            "output": "1.56"
+            "input": "0.04",
+            "cached_input": "0.01632",
+            "output": "1.25"
           }
         }
       ]
@@ -10401,6 +10417,22 @@
       ]
     },
     {
+      "id": "thinkingmachines/inkling-2-small:tee",
+      "display_name": "Thinking Machines: Inkling 2 Small (TEE)",
+      "vendor": "thinkingmachines",
+      "canonical_id": "thinkingmachines/inkling-2-small",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.03",
+            "output": "1"
+          }
+        }
+      ]
+    },
+    {
       "id": "thinkingmachines/inkling-small",
       "display_name": "Thinking Machines: Inkling Small",
       "vendor": "thinkingmachines",
@@ -11263,9 +11295,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.94",
-            "cached_input": "0.17014",
-            "output": "2.95"
+            "input": "0.966",
+            "cached_input": "0.1794",
+            "output": "3.036"
           }
         }
       ]
@@ -11279,9 +11311,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.94",
-            "cached_input": "0.17014",
-            "output": "2.95"
+            "input": "1.25",
+            "cached_input": "0.2",
+            "output": "4"
           }
         }
       ]
@@ -11490,6 +11522,22 @@
           "rates": {
             "input": "0",
             "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "z-ai/glm-5.3:tee",
+      "display_name": "Z.ai: GLM 5.3 (TEE)",
+      "vendor": "z-ai",
+      "canonical_id": "z-ai/glm-5.3",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.8",
+            "cached_input": "0.45",
+            "output": "5.75"
           }
         }
       ]
@@ -11845,9 +11893,25 @@
       "prices": [
         {
           "rates": {
-            "input": "0.207",
-            "cached_input": "0.155",
-            "output": "8.1"
+            "input": "0.2298",
+            "cached_input": "0.17205",
+            "output": "8.991"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~moonshotai/kimi-pro-latest:tee",
+      "display_name": "MoonshotAI: Kimi Pro Latest (TEE)",
+      "vendor": "~moonshotai",
+      "canonical_id": "~moonshotai/kimi-pro-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "4",
+            "cached_input": "0.4",
+            "output": "20"
           }
         }
       ]
@@ -12099,6 +12163,22 @@
           "rates": {
             "input": "0",
             "output": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "~z-ai/glm-latest:tee",
+      "display_name": "Z.ai: GLM Latest (TEE)",
+      "vendor": "~z-ai",
+      "canonical_id": "~z-ai/glm-latest",
+      "source": "openrouter-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.8",
+            "cached_input": "0.45",
+            "output": "5.75"
           }
         }
       ]
