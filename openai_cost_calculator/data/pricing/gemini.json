@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "gemini",
   "currency": "USD",
-  "verified_at": "2026-11-02",
+  "verified_at": "2026-12-21",
   "sources": [
     {
       "id": "gemini-pricing-docs",
@@ -798,7 +798,7 @@
           },
           "rates": {
             "input": "0.15",
-            "cached_input": "0.02",
+            "cached_input": "0.015",
             "input_audio": "0.15",
             "input_image": "0.15",
             "output": "1.25"
@@ -1357,6 +1357,187 @@
       ]
     },
     {
+      "id": "gemini-4-carbon",
+      "display_name": "Gemini Carbon",
+      "vendor": "google",
+      "canonical_id": "google/gemini-4-carbon",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "4",
+            "cached_input": "0.2",
+            "output": "20"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "2",
+            "cached_input": "0.1",
+            "output": "10"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "2",
+            "cached_input": "0.1",
+            "output": "10"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "2",
+            "cached_input": "0.1",
+            "output": "10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "display_name": "Gemini Hydrogen",
+      "vendor": "google",
+      "canonical_id": "google/gemini-4-hydrogen",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.5",
+            "cached_input": "0.075",
+            "output": "7.5"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "0.75",
+            "cached_input": "0.0375",
+            "output": "3.75"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "0.75",
+            "cached_input": "0.0375",
+            "output": "3.75"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "2.7",
+            "cached_input": "0.135",
+            "output": "13.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-live-translate",
+      "display_name": "Gemini 4 Live Translate",
+      "vendor": "google",
+      "canonical_id": "google/gemini-4-live-translate",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input_audio": "3.5",
+            "output_audio": "21"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-neon",
+      "display_name": "Gemini Neon",
+      "vendor": "google",
+      "canonical_id": "google/gemini-4-neon",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "3",
+            "cached_input": "0.15",
+            "output": "15"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.5",
+            "cached_input": "0.075",
+            "output": "7.5"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "1.5",
+            "cached_input": "0.075",
+            "output": "7.5"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "1.5",
+            "cached_input": "0.075",
+            "output": "7.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-decision-1",
+      "display_name": "Gemini Decision 1",
+      "vendor": "google",
+      "canonical_id": "google/gemini-decision-1",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-decision-2",
+      "display_name": "Gemini Decision 2",
+      "vendor": "google",
+      "canonical_id": "google/gemini-decision-2",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.1"
+          }
+        }
+      ]
+    },
+    {
       "id": "gemini-embedding-001",
       "display_name": "Gemini Embedding",
       "vendor": "google",
@@ -1405,10 +1586,84 @@
       ]
     },
     {
+      "id": "gemini-helium",
+      "display_name": "Gemini Helium",
+      "vendor": "google",
+      "canonical_id": "google/gemini-helium",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.5",
+            "cached_input": "0.075",
+            "output": "7.5"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "0.75",
+            "cached_input": "0.0375",
+            "output": "3.75"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "flex"
+          },
+          "rates": {
+            "input": "0.75",
+            "cached_input": "0.0375",
+            "output": "3.75"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "2.7",
+            "cached_input": "0.135",
+            "output": "13.5"
+          }
+        }
+      ]
+    },
+    {
       "id": "gemini-nano-banana-2.1",
       "display_name": "Gemini Nano Banana 2.1 🍌",
       "vendor": "google",
       "canonical_id": "google/gemini-nano-banana-2.1",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.5",
+            "input_image": "1.5",
+            "output": "7.5",
+            "output_image": "30"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "0.75",
+            "input_image": "0.75",
+            "output": "3.75",
+            "output_image": "15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-nano-banana-3",
+      "display_name": "Gemini Nano Banana 3 🍌",
+      "vendor": "google",
+      "canonical_id": "google/gemini-nano-banana-3",
       "source": "gemini-pricing-docs",
       "prices": [
         {
@@ -1443,6 +1698,22 @@
           "rates": {
             "input": "1.5",
             "input_audio": "1.5",
+            "input_image": "1.5",
+            "output": "9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-omni-1.2-flash",
+      "display_name": "Gemini Omni 1.2 Flash",
+      "vendor": "google",
+      "canonical_id": "google/gemini-omni-1.2-flash",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.5",
             "input_image": "1.5",
             "output": "9"
           }
@@ -1544,6 +1815,53 @@
             "input_audio": "2",
             "input_image": "2",
             "output": "10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-transcribe-1",
+      "display_name": "Gemini Transcribe 1",
+      "vendor": "google",
+      "canonical_id": "google/gemini-transcribe-1",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input_audio": "1.25",
+            "output": "7.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-transcribe-live-1",
+      "display_name": "Gemini Transcribe Live 1",
+      "vendor": "google",
+      "canonical_id": "google/gemini-transcribe-live-1",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input_audio": "2.5",
+            "output": "15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "genie-4",
+      "display_name": "Genie 4",
+      "vendor": "google",
+      "canonical_id": "google/genie-4",
+      "source": "gemini-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.5",
+            "input_image": "1.5",
+            "output": "9",
+            "output_audio": "17.5"
           }
         }
       ]
