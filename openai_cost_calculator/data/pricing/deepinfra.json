@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "deepinfra",
   "currency": "USD",
-  "verified_at": "2026-12-19",
+  "verified_at": "2026-12-28",
   "sources": [
     {
       "id": "deepinfra-models-api",
@@ -3471,6 +3471,21 @@
       ]
     },
     {
+      "id": "inclusionAI/Ling-3.3-flash",
+      "vendor": "inclusionai",
+      "canonical_id": "inclusionai/ling-3.3-flash",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.3",
+            "cached_input": "0.06",
+            "output": "0.9"
+          }
+        }
+      ]
+    },
+    {
       "id": "inclusionAI/LingSante-3.1-air-VL",
       "vendor": "inclusionai",
       "canonical_id": "inclusionai/lingsante-3.1-air-vl",
@@ -4489,9 +4504,9 @@
             "service_tier": "flex"
           },
           "rates": {
-            "input": "1.52",
-            "cached_input": "0.152",
-            "output": "7.6"
+            "input": "1.9",
+            "cached_input": "0.19",
+            "output": "9.5"
           }
         },
         {
@@ -5365,6 +5380,21 @@
       ]
     },
     {
+      "id": "tencent/Hy4.1-flash",
+      "vendor": "tencent",
+      "canonical_id": "tencent/hy4.1-flash",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.056",
+            "cached_input": "0.0024",
+            "output": "0.2248"
+          }
+        }
+      ]
+    },
+    {
       "id": "thenlper/gte-base",
       "vendor": "thenlper",
       "canonical_id": "thenlper/gte-base",
@@ -5699,6 +5729,21 @@
             "input": "0.15",
             "cached_input": "0.03",
             "output": "0.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zai-org/GLM-5.4",
+      "vendor": "zai-org",
+      "canonical_id": "zai-org/glm-5.4",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.19",
+            "cached_input": "0.221",
+            "output": "3.74"
           }
         }
       ]

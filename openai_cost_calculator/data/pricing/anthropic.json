@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "anthropic",
   "currency": "USD",
-  "verified_at": "2026-11-23",
+  "verified_at": "2026-12-28",
   "sources": [
     {
       "id": "anthropic-pricing-docs",
@@ -1071,6 +1071,92 @@
       ]
     },
     {
+      "id": "claude-opus-5-6",
+      "display_name": "Claude Opus 5.6",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-opus-5-6",
+      "source": "anthropic-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "4",
+            "cached_input": "0.2",
+            "cache_write": "5",
+            "cache_write_1h": "8",
+            "output": "20",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us"
+          },
+          "rates": {
+            "input": "4.4",
+            "cached_input": "0.22",
+            "cache_write": "5.5",
+            "cache_write_1h": "8.8",
+            "output": "22",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "2.2",
+            "cached_input": "0.11",
+            "cache_write": "2.75",
+            "cache_write_1h": "4.4",
+            "output": "11",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us",
+            "service_tier": "fast"
+          },
+          "rates": {
+            "input": "8.8",
+            "cached_input": "0.44",
+            "cache_write": "11",
+            "cache_write_1h": "17.6",
+            "output": "44",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "2",
+            "cached_input": "0.1",
+            "cache_write": "2.5",
+            "cache_write_1h": "4",
+            "output": "10",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "fast"
+          },
+          "rates": {
+            "input": "8",
+            "cached_input": "0.4",
+            "cache_write": "10",
+            "cache_write_1h": "16",
+            "output": "40",
+            "web_search": "0.01"
+          }
+        }
+      ]
+    },
+    {
       "id": "claude-sonnet-4",
       "display_name": "Claude Sonnet 4",
       "vendor": "anthropic",
@@ -1257,6 +1343,65 @@
       "display_name": "Claude Sonnet 5.5",
       "vendor": "anthropic",
       "canonical_id": "anthropic/claude-sonnet-5-5",
+      "source": "anthropic-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "2",
+            "cached_input": "0.1",
+            "cache_write": "2.5",
+            "cache_write_1h": "4",
+            "output": "10",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us"
+          },
+          "rates": {
+            "input": "2.2",
+            "cached_input": "0.11",
+            "cache_write": "2.75",
+            "cache_write_1h": "4.4",
+            "output": "11",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.1",
+            "cached_input": "0.055",
+            "cache_write": "1.375",
+            "cache_write_1h": "2.2",
+            "output": "5.5",
+            "web_search": "0.01"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1",
+            "cached_input": "0.05",
+            "cache_write": "1.25",
+            "cache_write_1h": "2",
+            "output": "5",
+            "web_search": "0.01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "display_name": "Claude Sonnet 5.6",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-sonnet-5-6",
       "source": "anthropic-pricing-docs",
       "prices": [
         {

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "fireworks",
   "currency": "USD",
-  "verified_at": "2026-12-19",
+  "verified_at": "2026-12-28",
   "sources": [
     {
       "id": "fireworks-pricing-docs",
@@ -470,6 +470,31 @@
             "input": "0.1875",
             "cached_input": "0.0375",
             "output": "0.625"
+          }
+        }
+      ]
+    },
+    {
+      "id": "accounts/fireworks/models/glm-5p4",
+      "display_name": "GLM 5.4",
+      "canonical_id": "fireworks/glm-5p4",
+      "source": "fireworks-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "1.4",
+            "cached_input": "0.26",
+            "output": "4.4"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "1.75",
+            "cached_input": "0.325",
+            "output": "5.5"
           }
         }
       ]
@@ -988,6 +1013,31 @@
             "input": "0.0625",
             "cached_input": "0.0125",
             "output": "0.25"
+          }
+        }
+      ]
+    },
+    {
+      "id": "accounts/fireworks/models/qwen3p8-27b",
+      "display_name": "Qwen 3.8 27B",
+      "canonical_id": "fireworks/qwen3p8-27b",
+      "source": "fireworks-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.35",
+            "cached_input": "0.04",
+            "output": "1.5"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "0.525",
+            "cached_input": "0.06",
+            "output": "2.25"
           }
         }
       ]
