@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "openrouter",
   "currency": "USD",
-  "verified_at": "2026-12-28",
+  "verified_at": "2026-12-30",
   "sources": [
     {
       "id": "openrouter-models-api",
@@ -152,9 +152,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.5",
+            "input": "0.496",
             "cached_input": "0.015",
-            "output": "1.337"
+            "output": "1.451"
           }
         }
       ]
@@ -1422,8 +1422,8 @@
       "prices": [
         {
           "rates": {
-            "input": "0.2",
-            "output": "0.9"
+            "input": "0.1",
+            "output": "0.45"
           }
         }
       ]
@@ -3123,9 +3123,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.06375",
-            "cached_input": "0.031875",
-            "output": "0.19125"
+            "input": "0.0455",
+            "cached_input": "0.02275",
+            "output": "0.221"
           }
         }
       ]
@@ -4370,9 +4370,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.075",
-            "cached_input": "0.0075",
-            "output": "0.3"
+            "input": "0.15",
+            "cached_input": "0.015",
+            "output": "0.6"
           }
         }
       ]
@@ -9887,9 +9887,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.024",
-            "cached_input": "0.0012",
-            "output": "0.144"
+            "input": "0.06",
+            "cached_input": "0.003",
+            "output": "0.36"
           }
         }
       ]
@@ -10573,9 +10573,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.035",
-            "cached_input": "0.0015",
-            "output": "0.1405"
+            "input": "0.05",
+            "cached_input": "0.003",
+            "output": "0.2"
           }
         }
       ]
