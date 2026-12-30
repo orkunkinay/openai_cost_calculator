@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .config import Overrides, load_config, make_basis_for, save_config, set_key
+from .identity import chat_labels
 from .refresh import schedule
 from .render import money, render
 from .snapshot import build
@@ -78,7 +79,7 @@ def cmd_status(a) -> int:
     if a.json:
         print(json.dumps(snapshot_json(snap), indent=2))
     else:
-        print(render(snap, cfg, a.mode, width=a.width))
+        print(render(snap, cfg, a.mode, width=a.width, labels=chat_labels(store, session)))
     return 0
 
 
@@ -124,7 +125,7 @@ def cmd_statusline(a) -> int:
         schedule(store, snap)
         rc = (payload.get("cost") or {}).get("total_cost_usd")
         snap.reported_cost = Decimal(str(rc)) if rc is not None else None
-        out = render(snap, cfg, a.mode)
+        out = render(snap, cfg, a.mode, labels=chat_labels(store, session, claude=payload))
     except Exception as exc:  # a status line must never break the agent UI
         out = f"occ: {type(exc).__name__}"
     if a.then:

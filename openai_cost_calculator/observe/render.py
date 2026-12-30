@@ -68,7 +68,7 @@ def _basis(s: Snapshot) -> Optional[str]:
     return top
 
 
-def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str]]:
+def segments(s: Snapshot, cfg: dict[str, Any], mode: str, labels: tuple[str, ...] = ()) -> list[tuple[str, str]]:
     """(text, style) pairs in priority order; the renderer drops from the right to fit."""
     basis = _basis(s)
     segs: list[tuple[str, str]] = []
@@ -99,6 +99,9 @@ def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str
         segs.append((f"{s.window.unpriced} unpriced", "warn"))
     if s.unanswered:
         segs.append((f"{s.unanswered} interrupted", "warn"))
+    segs.extend((label, "dim") for label in labels[:-1])
+    if labels:
+        segs.append((labels[-1], "session_name"))
     if mode == "detailed":
         if s.prev_turn is not None:
             segs.append((f"prev {amount(s.prev_turn, cfg)}", "dim"))
@@ -122,19 +125,26 @@ def segments(s: Snapshot, cfg: dict[str, Any], mode: str) -> list[tuple[str, str
     return segs
 
 
-def render(s: Snapshot, cfg: dict[str, Any], mode: Optional[str] = None, width: Optional[int] = None, color: Optional[bool] = None) -> str:
+def render(s: Snapshot, cfg: dict[str, Any], mode: Optional[str] = None, width: Optional[int] = None, color: Optional[bool] = None, *, labels: tuple[str, ...] = ()) -> str:
     mode = mode or cfg.get("display", {}).get("mode", "standard")
     color = use_color(cfg) if color is None else color
     sep = " · "
-    segs = segments(s, cfg, mode)
+    segs = segments(s, cfg, mode, labels)
     if width is None:
         try:
             width = int(os.environ.get("OCC_WIDTH") or os.environ.get("COLUMNS") or 0) or None
         except ValueError:
             width = None
     while width and len(segs) > 1 and len(sep.join(t for t, _ in segs)) > width:
+        if segs[-1][1] == "session_name":
+            room = width - len(sep.join(t for t, _ in segs[:-1])) - len(sep)
+            if room >= 5:
+                segs[-1] = (labels[-1][: room - 1] + "…", "dim")
+                break
         segs.pop()
     parts = []
     for text, style in segs:
+        if style == "session_name":
+            style = "dim"
         parts.append(f"{COLORS[style]}{text}{RESET}" if color and style in COLORS else text)
     return sep.join(parts)

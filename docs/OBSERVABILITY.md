@@ -31,9 +31,9 @@ What it writes: Claude Code `statusLine` plus three slash commands (`/occ-cost`,
 ## What you see
 
 ```
-~$0.52 · turn $0.13 · day $0.66                     standard (default)
+~$0.52 · turn $0.13 · day $0.66 · gpt-6.3-astra · Main · Fix pricing     standard (default)
 ~$0.52                                              compact
-~$0.52 · turn $0.13 · day $0.66 · prev $0.18 · proj $0.66 · agents $0.0006 · opus-5-5 $0.52 …   detailed
+~$0.52 · turn $0.13 · day $0.66 · gpt-6.3-astra · Side chat · Review · prev $0.18 · proj $0.66 · agents $0.0006 · opus-5-5 $0.52 …   detailed
 ```
 
 | Marker | Meaning |
@@ -44,6 +44,11 @@ What it writes: Claude Code `statusLine` plus three slash commands (`/occ-cost`,
 | `n/a` | nothing in this window could be priced. Missing data is never shown as `$0` |
 | `sess $2.10` | after `occ clear` the leading figure is the new window; `sess` keeps the whole-session total visible |
 | yellow / red, `budget 85%` / `OVER 104%` | budget warnings (non-blocking) |
+
+Standard and detailed modes show the active model, chat type and session name after the cost
+figures. The chat type is `Main`, `Side chat` or `Subagent` when available. Unnamed sessions use
+a short ID. Codex reads the thread name from local metadata, without displaying the first prompt.
+Claude Code can supply a session name or a custom transcript title. Compact mode keeps just the cost.
 
 When a session or daily total contains unpriced usage, the status line checks for updated
 rates in the background. It retries the installed catalog first, then downloads the provider's

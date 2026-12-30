@@ -16,6 +16,7 @@ import time
 from typing import Any, Optional
 
 from .config import Overrides, load_config, make_basis_for
+from .identity import chat_labels
 from .refresh import schedule
 from .render import render
 from .snapshot import build
@@ -93,13 +94,17 @@ class Provider:
         if state is not None:
             self.last_state = state
         self._refresh()
+        state = self.last_state
         tid, cwd = thread_from_state(state)
+        thread = state.get("thread") if isinstance(state, dict) else None
+        thread = thread if isinstance(thread, dict) else {}
         session = self.session_for(tid, cwd)
         if session is None:
             return "occ: waiting for first request"
         snap = build(self.store, session, cwd, self.cfg)
         schedule(self.store, snap)
-        return render(snap, self.cfg, color=False, width=int(os.environ.get("OCC_WIDTH") or 0) or None)
+        labels = chat_labels(self.store, session, thread=thread)
+        return render(snap, self.cfg, color=False, width=int(os.environ.get("OCC_WIDTH") or 0) or None, labels=labels)
 
     def tool(self, name: str, state: Any = None) -> str:
         if name == "cost_clear":
