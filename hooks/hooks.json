@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v occ >/dev/null 2>&1 && occ ensure --hook || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

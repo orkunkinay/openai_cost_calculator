@@ -173,6 +173,13 @@ def install_claude(chain: bool, replace: bool, dry_run: bool, enforce: bool, war
                 rec["commands"].append(name)
             out.append(f"{p}: installed /{name}")
 
+    ensure_cmd = f"{occ} ensure --hook"
+    hooks = settings.setdefault("hooks", {})
+    entries = hooks.setdefault("SessionStart", [])
+    if not any(" ensure --hook" in h.get("command", "") for e in entries for h in e.get("hooks", [])):
+        entries.append({"hooks": [{"type": "command", "command": ensure_cmd, "timeout": 15}]})
+        rec["ensure_hook"] = ensure_cmd
+        out.append("SessionStart hook installed (keeps the status line working after agent updates)")
     if enforce:
         hooks = settings.setdefault("hooks", {})
         entries = hooks.setdefault("UserPromptSubmit", [])
@@ -214,7 +221,7 @@ def uninstall_claude() -> list[str]:
             else:
                 s.pop("statusLine", None)
                 out.append("removed status line")
-        for event, key in (("UserPromptSubmit", "hook"), ("Stop", "stop_hook")):
+        for event, key in (("UserPromptSubmit", "hook"), ("Stop", "stop_hook"), ("SessionStart", "ensure_hook")):
             if rec.get(key):
                 hooks = s.get("hooks", {})
                 hooks[event] = [e for e in hooks.get(event, []) if not any(h.get("command") == rec[key] for h in e.get("hooks", []))]
@@ -382,10 +389,17 @@ def install(target: str, chain: bool = False, replace: bool = False, dry_run: bo
         print(f"occ install stopped without changing anything further: {exc}", file=sys.stderr)
         return 1
     print("\n".join(lines))
+    if not dry_run:
+        from . import ensure
+
+        ensure.opt_in([t for t in ("claude", "codex") if target in (t, "all")])
     return 0
 
 
 def uninstall(target: str) -> int:
+    from . import ensure
+
+    ensure.opt_out([t for t in ("claude", "codex") if target in (t, "all")])  # automatic setup must not undo this
     lines: list[str] = []
     if target in ("claude", "all"):
         lines += uninstall_claude()

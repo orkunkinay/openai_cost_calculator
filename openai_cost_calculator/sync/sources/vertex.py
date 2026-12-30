@@ -1,4 +1,4 @@
-"""Google Cloud Vertex AI: official generative AI pricing page (HTML).
+"""Google Cloud Vertex AI: official generative AI pricing pages (HTML).
 
 Three table families are parsed:
 
@@ -29,6 +29,7 @@ from ..text import Table, html_tables, html_text, parse_money, slugify
 from .common import present, price_set
 
 URL = "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+PARTNER_URL = "https://cloud.google.com/model-garden/partner-models/pricing"
 SOURCE = Source(
     id="vertex-pricing-page", kind="official_docs", url=URL, description="Vertex AI generative AI pricing page"
 )
@@ -90,7 +91,7 @@ def _add(bucket: Dict[Tuple, Dict[str, Decimal]], key: Tuple, dimension: str, va
 
 
 def _claude_model_id(name: str) -> str:
-    slug = slugify(name)
+    slug = slugify(name.removesuffix(" (Deprecated)"))
     return slug if slug.startswith("claude-") else f"claude-{slug}"
 
 
@@ -343,18 +344,21 @@ _PARTNER_SECTIONS = {
     "qwen's models": "qwen",
     "glm's models": "zai",
     "openai's models": "openai",
+    "meta's models": "meta",
     "meta's llama models": "meta",
     "mistral ai’s models": "mistral",
 }
 
 
-def parse(document: str) -> SourceResult:
+def parse(document: str, partner_document: Optional[str] = None) -> SourceResult:
     result = SourceResult()
     tables = html_tables(document)
-    text = html_text(document)
+    # Older snapshots contain both sets of tables on the same page.
+    partners = tables if partner_document is None else html_tables(partner_document)
+    text = html_text(document if partner_document is None else partner_document)
 
     claude_tables = [
-        t for t in tables if t.headings and "Claude models" in t.headings[-1] and t.column("Type") is not None
+        t for t in partners if t.headings and "Claude models" in t.headings[-1] and t.column("Type") is not None
     ]
     labels_line = next((line for line in text.splitlines() if line.startswith("Global") and "Multi-Region" in line), "")
     labels = _TAB_LABEL.findall(labels_line)
@@ -377,7 +381,12 @@ def parse(document: str) -> SourceResult:
             if "$/M char" in " ".join(r[1] for r in table.rows if len(r) > 1):
                 continue  # character-priced legacy table
             parse_gemini_table(table, result, gemini_rates)
-        vendor = _PARTNER_SECTIONS.get(section.lower())
+    for table in partners:
+        # Regional GPT tables use "Token type" and a 272K threshold.
+        # The simple partner parser cannot represent those conditions.
+        if not table.headings or table.column("Type") != 1:
+            continue
+        vendor = _PARTNER_SECTIONS.get(table.headings[-1].lower())
         if vendor:
             parse_partner_table(table, vendor, result)
     if not gemini_rates:
@@ -391,4 +400,4 @@ class VertexSource:
     source = SOURCE
 
     def fetch(self, fetcher: Fetcher) -> SourceResult:
-        return parse(fetcher.get_text(URL))
+        return parse(fetcher.get_text(URL), fetcher.get_text(PARTNER_URL))

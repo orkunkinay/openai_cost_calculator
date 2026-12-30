@@ -14,8 +14,8 @@ Why this document, and not the alternatives (evidence in ``audit/ofox/``):
   the Hosted rates actually charged.  Parsing it would overstate Hosted costs
   by up to 2.5x.
 * ``llms-full.txt`` restates every model page as Markdown: per model, a
-  ``- Pricing (as of DATE): Input $X per 1M tokens (list price $Y); ...`` line,
-  plus a per-vendor pricing table.  Both are parsed and must agree.
+  ``- Pricing (as of DATE): Ofox configured rate: Input $X per 1M tokens (list price $Y); ...`` line,
+  plus a per-vendor pricing table.  Both must agree, including the route when given.
 
 Which rates are applied: only uncached input and output.  The Hosted page
 says its rates exclude "cache, tool calls or taxes", and Ofox asked (2026-12)
@@ -53,10 +53,11 @@ HOSTED_PREFIX = "ofox/"
 #: sync diff as ``unpriced [...] -> [...]`` plus the newly applied rate.
 PENDING_VERIFICATION = frozenset({"cached_input", "cache_write", "cache_write_1h", "web_search"})
 
-#: Rule sentence that defines what the first dollar figure on a pricing line
-#: means.  If it disappears, the parse can no longer tell a charged rate from a
-#: list price.
+# Legacy documents identify charged prices globally. Newer ones label each route.
 CHARGED_RATE_RULE = "Prices shown are the rate actually charged."
+
+ROUTE_RULE = "Billing is pay-as-you-go, using the configured price for the selected provider route"
+HOSTED_ROUTE = "Ofox configured rate"
 
 _LABELS: Dict[str, Tuple[str, str]] = {
     # label (lower case) -> (dimension, required unit)
@@ -100,10 +101,16 @@ def _first_price(cell: str) -> Optional[Decimal]:
     return parse_money(re.sub(r"\s*\(list \$[\d.,]+\)\s*$", "", cell))
 
 
-def _table_rates(text: str, result: SourceResult) -> Dict[str, Tuple[Optional[Decimal], Optional[Decimal]]]:
+def _table_rates(
+    text: str, result: SourceResult, routed: bool
+) -> Dict[str, Tuple[Optional[Decimal], Optional[Decimal]]]:
     rates: Dict[str, Tuple[Optional[Decimal], Optional[Decimal]]] = {}
     for table in markdown_tables(text):
         if not any(h.lower() == "ofox token pricing" for h in table.headings):
+            continue
+        route_col = table.column("Route")
+        if routed and route_col is None:
+            result.issue("Ofox token pricing table is missing the Route column")
             continue
         model_col = table.column("Model")
         input_col, output_col = table.column("Input $/1M"), table.column("Output $/1M")
@@ -112,6 +119,12 @@ def _table_rates(text: str, result: SourceResult) -> Dict[str, Tuple[Optional[De
             continue
         for row in table.rows:
             model_id = row[model_col].strip("` ")
+            if route_col is not None and row[route_col] != HOSTED_ROUTE:
+                continue
+            if model_id in rates:
+                result.issue("duplicate Ofox pricing rows", model_id)
+                rates[model_id] = (None, None)
+                continue
             try:
                 rates[model_id] = (_first_price(row[input_col]), _first_price(row[output_col]))
             except ValueError as exc:
@@ -119,7 +132,7 @@ def _table_rates(text: str, result: SourceResult) -> Dict[str, Tuple[Optional[De
     return rates
 
 
-def _parse_section(model_id: str, lines: List[str], result: SourceResult) -> Optional[ModelPricing]:
+def _parse_section(model_id: str, lines: List[str], result: SourceResult, routed: bool) -> Optional[ModelPricing]:
     declared = next((m.group("id") for m in map(_MODEL_ID.match, lines) if m), None)
     if declared != model_id:
         result.issue(f"section heading and Model ID line disagree ({declared!r})", model_id)
@@ -130,7 +143,14 @@ def _parse_section(model_id: str, lines: List[str], result: SourceResult) -> Opt
         return None
     as_of = pricing[0].group("date")
     rates: Dict[str, Decimal] = {}
-    for part in (p.strip() for p in pricing[0].group("parts").split(";")):
+    parts = pricing[0].group("parts")
+    if routed:
+        prefix = f"{HOSTED_ROUTE}: "
+        if not parts.startswith(prefix):
+            result.issue("expected the Ofox configured rate on the pricing line", model_id)
+            return None
+        parts = parts.removeprefix(prefix)
+    for part in (p.strip() for p in parts.split(";")):
         match = _PART.match(part)
         known = _LABELS.get(match.group("label").lower()) if match else None
         if match is None or known is None:
@@ -169,19 +189,17 @@ def _display_name(lines: List[str]) -> Optional[str]:
 
 def parse(text: str) -> SourceResult:
     result = SourceResult()
-    if CHARGED_RATE_RULE not in text:
-        result.issue(
-            f"the sentence {CHARGED_RATE_RULE!r} is gone; the first price on a pricing line may no longer be "
-            "the charged rate, so nothing can be trusted until this parser is reviewed"
-        )
+    routed = ROUTE_RULE in text
+    if not routed and CHARGED_RATE_RULE not in text:
+        result.issue(f"neither {CHARGED_RATE_RULE!r} nor the configured route billing rule was found")
         return result
     sections = _sections(text)
     if not sections:
         result.issue(f"no '## {HOSTED_PREFIX}...' model sections found; the document layout may have changed")
         return result
-    table = _table_rates(text, result)
+    table = _table_rates(text, result, routed)
     for model_id, lines in sections.items():
-        model = _parse_section(model_id, lines, result)
+        model = _parse_section(model_id, lines, result, routed)
         if model is None:
             continue
         standard = model.prices[0].rates

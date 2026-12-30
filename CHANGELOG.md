@@ -4,6 +4,13 @@
 
 ### Added
 
+- **Automatic setup and self-repair** (`occ ensure`): the first `occ` command installs the cost status
+  line into every detected agent (an existing Claude status line is chained, never replaced; a
+  conflicting Codex setting is left alone). A Claude Code `SessionStart` hook, installed with it, then
+  re-applies the status line after an agent update rewrites its config, repairs stale paths, refreshes
+  the skill, and installs Codex support once Codex is new enough. `occ uninstall` is respected until an
+  explicit `occ install`; `OCC_NO_AUTO_SETUP=1` turns it all off. pip cannot run code on install, so
+  setup happens on first use.
 - **`occ` Agent Skill** (`skills/occ`, packaged in the wheel): a thin skill over deterministic CLI
   operations: `occ setup`, `verify`, `doctor --fix`, `task`, `range`, `explain`, `skill install` and
   `export --out`. Installs via `npx skills add`, a Claude Code plugin marketplace, or `occ skill install`.

@@ -180,6 +180,25 @@ Claude Code session totals come from Claude Code's own status-line JSON. The
 per-turn hook prefers exact per-message costs from the local transcript; if only
 usage is available, it estimates from seeded Claude prices.
 
+### Automatic setup and self-repair
+
+pip cannot run code when a package is installed, so setup happens the first time you run any `occ`
+command. It installs the status line into each detected agent (Claude Code, and Codex once it is
+0.171 or newer), keeping an existing Claude status line (chained) and never overwriting a
+conflicting Codex setting. It prints one line to stderr when it changes something.
+
+After that, a Claude Code `SessionStart` hook runs `occ ensure --hook`. It is silent unless it
+repaired something: a status line wiped by an agent update, a moved interpreter, a missing slash
+command, an outdated skill, or Codex becoming supported. A status line you chose yourself after
+install is never overwritten. Version probes (`claude --version`) run at most once a day.
+
+- `occ ensure --force` re-checks now. `occ uninstall` is remembered and respected until you run
+  `occ install` again.
+- `OCC_NO_AUTO_SETUP=1` disables all of it.
+- Codex repairs happen whenever any `occ` command or a Claude Code session runs; Codex itself has
+  no session hook that occ can use.
+- Claude Code plugin users get the same hook from the plugin (`hooks/hooks.json`).
+
 ## Proxy-backed Claude Code cost observation
 
 The `install claude-code` adapter above reads Claude Code's own reported cost from the transcript.
