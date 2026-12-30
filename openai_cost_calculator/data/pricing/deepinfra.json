@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "deepinfra",
   "currency": "USD",
-  "verified_at": "2026-12-28",
+  "verified_at": "2026-12-30",
   "sources": [
     {
       "id": "deepinfra-models-api",
@@ -1730,9 +1730,9 @@
       "prices": [
         {
           "rates": {
-            "input": "0.06",
-            "cached_input": "0.003",
-            "output": "0.36"
+            "input": "0.048",
+            "cached_input": "0.0024",
+            "output": "0.288"
           }
         }
       ]
@@ -5135,6 +5135,20 @@
           "rates": {
             "input": "0.055",
             "output": "0.055"
+          }
+        }
+      ]
+    },
+    {
+      "id": "salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+      "vendor": "salesforce-sovereign-intelligence",
+      "canonical_id": "salesforce-sovereign-intelligence/sov-omni-1-mini",
+      "source": "deepinfra-models-api",
+      "prices": [
+        {
+          "rates": {
+            "input": "0.2",
+            "output": "0.4"
           }
         }
       ]
