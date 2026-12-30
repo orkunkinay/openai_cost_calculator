@@ -155,3 +155,19 @@ def test_source_is_registered_and_fetches_the_document():
     fetcher = FixtureFetcher({ofox.URL: _text()})
     assert len(source.fetch(fetcher).models) == 5
     assert fetcher.requested == [ofox.URL]
+
+
+def test_configured_route_prices():
+    text = FIXTURE.with_name("ofox_routed.md").read_text(encoding="utf-8")
+    models, issues = _parse(text)
+    assert not [i for i in issues if i.blocking]
+    (price,) = models["ofox/deepseek-v4.1-flash"].prices
+    assert price.rates == {"input": D("0.12"), "output": D("0.48")}
+    assert price.unpriced == ofox.PENDING_VERIFICATION
+
+
+@pytest.mark.parametrize("term", [ofox.ROUTE_RULE, "Ofox configured rate:", "| Ofox configured rate |", "Route"])
+def test_configured_route_requires_billing_rule_and_matching_labels(term):
+    text = FIXTURE.with_name("ofox_routed.md").read_text(encoding="utf-8")
+    models, issues = _parse(text.replace(term, "Unknown"))
+    assert not models and any(i.blocking for i in issues)

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from openai_cost_calculator.catalog.validation import validate_model
-from openai_cost_calculator.sync.base import merge_duplicate_models
+from openai_cost_calculator.sync.base import FixtureFetcher, merge_duplicate_models
 from openai_cost_calculator.sync.sources import deepseek, hosts, mistral, vertex
 
 FIXTURES = Path(__file__).parent / "fixtures" / "sources"
@@ -127,7 +127,9 @@ def test_mistral_batch_sentence_still_generates_half_price_when_present():
 
 
 def test_mistral_old_card_layout_is_flagged_not_guessed():
-    result = mistral.parse("<p>Mistral Medium 3.5</p><p>Input (/M tokens)</p><p>$1.5</p><p>Output (/M tokens)</p><p>$7.5</p>")
+    result = mistral.parse(
+        "<p>Mistral Medium 3.5</p><p>Input (/M tokens)</p><p>$1.5</p><p>Output (/M tokens)</p><p>$7.5</p>"
+    )
     assert result.models == [] and any(i.blocking for i in result.issues)
 
 
@@ -201,3 +203,26 @@ def test_vertex_tab_count_mismatch_falls_back_to_global_only():
     models, issues = _models(vertex.parse(page))
     assert any("region tabs" in i.message for i in issues)
     assert {p.conditions.get("region") for p in models["claude-opus-5-5"].prices} == {"global"}
+
+
+def test_vertex_fetches_separate_partner_page():
+    gemini = """<h2>Gemini 4</h2>
+    <table><tr><th>Model</th><th>Type</th><th>Price /1M tokens</th></tr>
+    <tr><td>Gemini 4</td><td>Text input</td><td>$2</td></tr></table>"""
+    partners = """<h2>Meta's models</h2>
+    <table><tr><th>Model</th><th>Type</th><th>Price /1M tokens</th></tr>
+    <tr><td>Llama 3.3 70B</td><td>Input</td><td>$0.72</td></tr></table>
+    <h2>OpenAI's models</h2>
+    <table><tr><th>Model</th><th>Token type</th><th>Price /1M tokens &lt;= 272K</th></tr>
+    <tr><td>Regional GPT</td><td>Input</td><td>$8</td></tr></table>"""
+    fetcher = FixtureFetcher({vertex.URL: gemini, vertex.PARTNER_URL: partners + _text("vertex_pricing.html")})
+    models, issues = _models(vertex.VertexSource().fetch(fetcher))
+    assert not [i for i in issues if i.blocking]
+    assert _rates(models["gemini-4"])["input"] == D("2")
+    assert _rates(models["llama-3.3-70b"])["input"] == D("0.72")
+    assert "claude-sonnet-4-5" in models
+    assert "regional-gpt" not in models
+
+
+def test_vertex_deprecation_label_does_not_split_regions():
+    assert vertex._claude_model_id("Claude Opus 4.5 (Deprecated)") == vertex._claude_model_id("Claude Opus 4.5")
