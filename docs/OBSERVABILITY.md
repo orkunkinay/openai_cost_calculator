@@ -45,6 +45,13 @@ What it writes: Claude Code `statusLine` plus three slash commands (`/occ-cost`,
 | `sess $2.10` | after `occ clear` the leading figure is the new window; `sess` keeps the whole-session total visible |
 | yellow / red, `budget 85%` / `OVER 104%` | budget warnings (non-blocking) |
 
+When a session or daily total contains unpriced usage, the status line checks for updated
+rates in the background. It retries the installed catalog first, then downloads the provider's
+public pricing JSON from this repository's main branch at most once per hour. Only the provider
+name appears in the URL. Model names, usage and session data stay local. A later poll shows
+the recovered totals. Existing priced requests keep their recorded costs. If a download fails,
+the last valid catalog remains available. Set `OCC_OFFLINE=1` to disable background checks.
+
 Detailed mode adds previous turn, project, subagent cost, per-model cost, tokens, net cache savings and
 the agent's own reported total when it publishes one. Segments are dropped from the right to fit the
 terminal width (`COLUMNS` / `OCC_WIDTH`). `NO_COLOR` and `TERM=dumb` disable colour; the line is plain

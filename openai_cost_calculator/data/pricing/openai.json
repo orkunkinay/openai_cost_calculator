@@ -2399,6 +2399,79 @@
       ]
     },
     {
+      "id": "gpt-6.3-astra",
+      "vendor": "openai",
+      "canonical_id": "openai/gpt-6.3-astra",
+      "source": "openai-pricing-docs",
+      "prices": [
+        {
+          "rates": {
+            "input": "8",
+            "cached_input": "0.4",
+            "cache_write": "10",
+            "input_audio": "8",
+            "cached_input_audio": "0.4",
+            "output": "40"
+          }
+        },
+        {
+          "min_input_tokens": 272001,
+          "rates": {
+            "input": "16",
+            "cached_input": "0.8",
+            "cache_write": "20",
+            "output": "60"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "4",
+            "cached_input": "0.2",
+            "cache_write": "5",
+            "output": "20"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "batch"
+          },
+          "min_input_tokens": 272001,
+          "rates": {
+            "input": "8",
+            "cached_input": "0.4",
+            "cache_write": "10",
+            "output": "30"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "rates": {
+            "input": "16",
+            "cached_input": "0.8",
+            "cache_write": "20",
+            "output": "80"
+          }
+        },
+        {
+          "conditions": {
+            "service_tier": "priority"
+          },
+          "min_input_tokens": 272001,
+          "rates": {
+            "input": "32",
+            "cached_input": "1.6",
+            "cache_write": "40",
+            "output": "120"
+          }
+        }
+      ]
+    },
+    {
       "id": "gpt-audio",
       "vendor": "openai",
       "canonical_id": "openai/gpt-audio",

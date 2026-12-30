@@ -19,8 +19,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
+from openai_cost_calculator.catalog import PricingCatalog
+
 from .events import RequestSeen, TurnStart, UsageEvent
 from .pricing import price_event
+from .refresh import cached_catalog
 from .sources import (
     PARSER_VERSION,
     iter_chunks,
@@ -194,6 +197,10 @@ class Store:
                     continue  # already have an equal-or-more complete observation
                 ov = overrides.get(e.provider, e.model) if overrides else (None, None)
                 p = price_event(e, *ov) if ov and ov[0] else price_event(e)
+                if p["status"] == "unpriced":
+                    catalog = cached_catalog(self, e.provider)
+                    if catalog:
+                        p = price_event(e, *(ov or ()), catalog=catalog)
                 self.db.execute(
                     "INSERT OR REPLACE INTO events(key,tool,session,agent,project,ts,model,provider,input,cache_read,cache_write_5m,"
                     "cache_write_1h,output,reasoning,tier,cost,status,savings,rate,basis,source,priced_at,ref,cost_pico,savings_pico) "
@@ -289,17 +296,33 @@ class Store:
 
     def reprice(self, basis_for: Any, overrides: Any = None) -> int:
         """Explicitly re-price stored usage with today's catalog (changes history; opt-in)."""
-        rows = self.db.execute("SELECT * FROM events").fetchall()
+        return self._price_rows(self.db.execute("SELECT * FROM events").fetchall(), overrides)
+
+    def fill_missing(self, provider: str, overrides: Any, catalog: PricingCatalog) -> int:
+        rows = self.db.execute(
+            "SELECT * FROM events WHERE provider=? AND status='unpriced'", (provider,)
+        ).fetchall()
+        return self._price_rows(rows, overrides, catalog)
+
+    def _price_rows(
+        self, rows: Iterable[sqlite3.Row], overrides: Any, catalog: Optional[PricingCatalog] = None
+    ) -> int:
         n = 0
         for r in rows:
             e = UsageEvent(r["key"], r["tool"], r["session"], r["ts"], r["model"], r["provider"], r["input"],
                            r["cache_read"], r["cache_write_5m"], r["cache_write_1h"], r["output"], r["reasoning"],
                            r["agent"], r["project"], r["tier"], r["source"])
             ov = overrides.get(e.provider, e.model) if overrides else (None, None)
-            p = price_event(e, *ov) if ov and ov[0] else price_event(e)
-            self.db.execute("UPDATE events SET cost=?,status=?,savings=?,rate=?,priced_at=?,cost_pico=?,savings_pico=? WHERE key=?",
-                            (None if p["cost"] is None else str(p["cost"]), p["status"],
-                             None if p["savings"] is None else str(p["savings"]), p["rate"], time.time(),
-                             pico(p["cost"]), pico(p["savings"]), e.key))
-            n += 1
+            p = price_event(e, *(ov or ()), catalog=catalog)
+            if catalog is not None and p["cost"] is None:
+                continue
+            # A streamed request may have gained tokens while the worker was pricing it.
+            cursor = self.db.execute(
+                "UPDATE events SET cost=?,status=?,savings=?,rate=?,priced_at=?,cost_pico=?,savings_pico=? "
+                "WHERE key=? AND priced_at=?",
+                (None if p["cost"] is None else str(p["cost"]), p["status"],
+                 None if p["savings"] is None else str(p["savings"]), p["rate"], time.time(),
+                 pico(p["cost"]), pico(p["savings"]), e.key, r["priced_at"]),
+            )
+            n += cursor.rowcount
         return n

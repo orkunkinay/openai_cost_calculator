@@ -348,3 +348,29 @@ def test_gemini_markdown_line_breaks_and_not_applicable_cells():
     )
     assert problems == [] and len(clauses) == 2
     assert gemini.parse_cell("Not applicable (0 output tokens)", "output", frozenset()) == ([], [], [])
+
+
+def test_openai_audio_understanding_after_batch_supplements_standard_only():
+    text = """
+Flagship models
+Short up to 272,000 input tokens. Above 272,000 input tokens use Long.
+Standard
+| Model | Short context input | Short context output | Long context input | Long context output |
+| --- | --- | --- | --- | --- |
+| gpt-6.3-astra | $8 | $40 | $16 | $60 |
+Batch
+| Model | Input | Output |
+| --- | --- | --- |
+| gpt-6.3-astra | $4 | $20 |
+Audio understanding
+| Model | Modality | Input | Cached input |
+| --- | --- | --- | --- |
+| gpt-6.3-astra | Audio | $8 | $0.40 |
+"""
+    models, issues = _models(openai.parse(text))
+    assert not issues
+    astra = models["gpt-6.3-astra"]
+    validate_model(astra, provider="openai")
+    assert _rates(astra)["cached_input_audio"] == D("0.40")
+    assert _rates(astra, service_tier="batch") == {"input": D("4"), "output": D("20")}
+    assert _rates(astra, min_input_tokens=272_001)["output"] == D("60")

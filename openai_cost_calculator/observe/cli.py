@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .config import Overrides, load_config, make_basis_for, save_config, set_key
+from .refresh import schedule
 from .render import money, render
 from .snapshot import build
 from .store import Store
@@ -120,6 +121,7 @@ def cmd_statusline(a) -> int:
         if session:
             store.refresh(basis, ov, session=session)
         snap = build(store, session, project, cfg)
+        schedule(store, snap)
         rc = (payload.get("cost") or {}).get("total_cost_usd")
         snap.reported_cost = Decimal(str(rc)) if rc is not None else None
         out = render(snap, cfg, a.mode)

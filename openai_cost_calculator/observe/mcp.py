@@ -16,6 +16,7 @@ import time
 from typing import Any, Optional
 
 from .config import Overrides, load_config, make_basis_for
+from .refresh import schedule
 from .render import render
 from .snapshot import build
 from .store import Store
@@ -97,6 +98,7 @@ class Provider:
         if session is None:
             return "occ: waiting for first request"
         snap = build(self.store, session, cwd, self.cfg)
+        schedule(self.store, snap)
         return render(snap, self.cfg, color=False, width=int(os.environ.get("OCC_WIDTH") or 0) or None)
 
     def tool(self, name: str, state: Any = None) -> str:
