@@ -3,7 +3,7 @@
   "schema_version": 1,
   "provider": "bedrock",
   "currency": "USD",
-  "verified_at": "2026-12-15",
+  "verified_at": "2026-12-28",
   "sources": [
     {
       "id": "aws-price-list-api",
@@ -2797,6 +2797,81 @@
       ]
     },
     {
+      "id": "anthropic.claude-opus-5-6",
+      "display_name": "Claude Opus 5.6",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-opus-5-6",
+      "source": "aws-price-list-api",
+      "prices": [
+        {
+          "conditions": {
+            "region": "global"
+          },
+          "rates": {
+            "input": "4",
+            "cached_input": "0.2",
+            "cache_write": "5",
+            "cache_write_1h": "8",
+            "output": "20"
+          }
+        },
+        {
+          "conditions": {
+            "region": "global",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "2",
+            "output": "10"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1"
+          },
+          "rates": {
+            "input": "4.4",
+            "cached_input": "0.22",
+            "cache_write": "5.5",
+            "cache_write_1h": "8.8",
+            "output": "22"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "2.2",
+            "output": "11"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2"
+          },
+          "rates": {
+            "input": "4.4",
+            "cached_input": "0.22",
+            "cache_write": "5.5",
+            "cache_write_1h": "8.8",
+            "output": "22"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "2.2",
+            "output": "11"
+          }
+        }
+      ]
+    },
+    {
       "id": "anthropic.claude-sonnet-4",
       "display_name": "Claude Sonnet 4",
       "vendor": "anthropic",
@@ -3183,6 +3258,81 @@
             "cache_write": "2.75",
             "cache_write_1h": "4.4",
             "output": "11"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anthropic.claude-sonnet-5-6",
+      "display_name": "Claude Sonnet 5.6",
+      "vendor": "anthropic",
+      "canonical_id": "anthropic/claude-sonnet-5-6",
+      "source": "aws-price-list-api",
+      "prices": [
+        {
+          "conditions": {
+            "region": "global"
+          },
+          "rates": {
+            "input": "2",
+            "cached_input": "0.1",
+            "cache_write": "2.5",
+            "cache_write_1h": "4",
+            "output": "10"
+          }
+        },
+        {
+          "conditions": {
+            "region": "global",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1",
+            "output": "5"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1"
+          },
+          "rates": {
+            "input": "2.2",
+            "cached_input": "0.11",
+            "cache_write": "2.75",
+            "cache_write_1h": "4.4",
+            "output": "11"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-east-1",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.1",
+            "output": "5.5"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2"
+          },
+          "rates": {
+            "input": "2.2",
+            "cached_input": "0.11",
+            "cache_write": "2.75",
+            "cache_write_1h": "4.4",
+            "output": "11"
+          }
+        },
+        {
+          "conditions": {
+            "region": "us-west-2",
+            "service_tier": "batch"
+          },
+          "rates": {
+            "input": "1.1",
+            "output": "5.5"
           }
         }
       ]
