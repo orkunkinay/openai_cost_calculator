@@ -384,6 +384,12 @@ def cmd_mcp(a) -> int:
     return serve()
 
 
+def cmd_ensure(a) -> int:
+    from . import ensure
+
+    return ensure.hook_main() if a.hook else ensure.cli_main(force=a.force)
+
+
 def cmd_hook(a) -> int:
     from .hook import main
 
@@ -551,6 +557,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true"); s.add_argument("--enforce", action="store_true", help="opt in to the hard spending limit hook"); s.add_argument("--warn-hook", action="store_true", help="opt in to one-time budget threshold messages after each response")
     s = add("uninstall", cmd_uninstall, "remove what install added and restore previous settings"); s.add_argument("target", nargs="?", choices=["claude", "codex", "all"], default="all")
     add("mcp", cmd_mcp, "run the Codex status line MCP provider (stdio)")
+    s = add("ensure", cmd_ensure, "set up on first use and repair after agent updates (idempotent, silent when healthy)")
+    s.add_argument("--hook", action="store_true", help="Claude Code SessionStart hook mode"); s.add_argument("--force", action="store_true", help="re-check now instead of at most once a day")
     add("hook", cmd_hook, "Claude Code hook entry point")
     return p
 
@@ -558,6 +566,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        from . import ensure
+
+        ensure.auto(args.cmd)
         return args.fn(args) or 0
     except BrokenPipeError:
         return 0

@@ -46,6 +46,13 @@ diagnose integrations and accounting
 occ doctor [-h] [--json] [--fix]
 ```
 
+## `occ ensure`
+set up on first use and repair after agent updates (idempotent, silent when healthy)
+
+```
+occ ensure [-h] [--hook] [--force]
+```
+
 ## `occ explain`
 why a session cost what it did
 
