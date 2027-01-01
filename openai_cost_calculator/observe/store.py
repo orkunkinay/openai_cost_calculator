@@ -74,14 +74,13 @@ class Totals:
 
 
 class Store:
-    def __init__(self, path: Optional[Path] = None) -> None:
+    def __init__(self, path: Optional[Path] = None, *, timeout: float = 10) -> None:
         self.path = Path(path) if path else default_db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(self.path), timeout=10, isolation_level=None)
+        self.db = sqlite3.connect(str(self.path), timeout=timeout, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
-        self.db.execute("PRAGMA busy_timeout=10000")
         self._init()
 
     def close(self) -> None:
@@ -124,7 +123,8 @@ class Store:
         if need_backfill:
             self._backfill_pico()
         self.db.execute("CREATE INDEX IF NOT EXISTS ev_ref ON events(ref)")
-        self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema', ?)", (str(SCHEMA),))
+        if self.meta("schema") is None:
+            self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema', ?)", (str(SCHEMA),))
         if self.meta("parser") != PARSER_VERSION:
             self.rescan()
             self.set_meta("parser", PARSER_VERSION)

@@ -24,7 +24,7 @@ def _model(value: Any) -> str:
     return _text(value)
 
 
-def _codex_metadata(tid: str) -> dict[str, Any]:
+def codex_metadata(tid: str) -> dict[str, Any]:
     """Read the named thread, never the title column (often the first message)."""
     try:
         paths = [p for p in codex_root().glob("state_*.sqlite") if p.stem[6:].isdigit()]
@@ -33,7 +33,7 @@ def _codex_metadata(tid: str) -> dict[str, Any]:
         path = max(paths, key=lambda p: int(p.stem[6:])).resolve()
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.02)) as db:
             columns = {r[1] for r in db.execute("PRAGMA table_info(threads)")}
-            fields = ["name", "model", "thread_source", "attached_thread_parent_id", "agent_nickname"]
+            fields = ["name", "model", "thread_source", "attached_thread_parent_id", "agent_nickname", "rollout_path"]
             selected = ", ".join(k for k in fields if k in columns)
             if selected:
                 db.row_factory = sqlite3.Row
@@ -51,6 +51,7 @@ def chat_labels(
     *,
     thread: Optional[dict[str, Any]] = None,
     claude: Optional[dict[str, Any]] = None,
+    metadata: Optional[dict[str, Any]] = None,
 ) -> tuple[str, ...]:
     if not session:
         return ()
@@ -73,7 +74,7 @@ def chat_labels(
     codex = thread is not None or (claude is None and row and row["tool"] == "codex")
     live = (thread if codex else claude) or {}
     tid = (_text(live.get("id") or live.get("thread_id"), 128) if codex else "") or session
-    saved = _codex_metadata(tid) if codex else {}
+    saved = metadata if metadata is not None else codex_metadata(tid) if codex else {}
     model = _model(live.get("model")) or _model(saved.get("model")) or _model(row["model"] if row else None)
     name = (
         _text(live.get("session_name"))

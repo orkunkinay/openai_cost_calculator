@@ -50,6 +50,10 @@ figures. The chat type is `Main`, `Side chat` or `Subagent` when available. Unna
 a short ID. Codex reads the thread name from local metadata, without displaying the first prompt.
 Claude Code can supply a session name or a custom transcript title. Compact mode keeps just the cost.
 
+Codex refreshes usage on a background worker. If a read takes longer than 35 ms, the status
+line keeps the last result for that thread while the refresh finishes. A new thread may briefly
+show `occ: updating…`. Resuming an older thread also checks its original rollout file.
+
 When a session or daily total contains unpriced usage, the status line checks for updated
 rates in the background. It retries the installed catalog first, then downloads the provider's
 public pricing JSON from this repository's main branch at most once per hour. Only the provider
