@@ -17,6 +17,7 @@ like a token table but does not parse is reported for review.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from decimal import Decimal
 from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
@@ -111,7 +112,11 @@ def _split_tables(text: str) -> Iterator[Tuple[str, str, List[str], List[List[st
         plain = clean_cell(raw)
         lowered = plain.lower()
         heading = _TIER_HEADING.match(raw)
-        if lowered in _TIER_LABELS:
+        if lowered == "audio understanding":
+            # This standalone table follows Batch images but explicitly uses
+            # Standard short-context prices.
+            section, tier = lowered, "standard"
+        elif lowered in _TIER_LABELS:
             tier = _TIER_LABELS[lowered]
         elif heading and heading.group("label").lower() in _TIER_LABELS:
             tier = _TIER_LABELS[heading.group("label").lower()]
@@ -148,7 +153,9 @@ def _model(model_id: str, prices: Iterable[Optional[PriceSet]], display: Optiona
     )
 
 
-def _parse_token_table(tier: str, header: List[str], rows: List[List[str]], result: SourceResult) -> None:
+def _parse_token_table(
+    tier: str, header: List[str], rows: List[List[str]], result: SourceResult, default_threshold: int
+) -> None:
     short_cols = {dim: _column(header, names) for dim, names in _FLAGSHIP_COLUMNS.items()}
     long_cols = {dim: _column(header, names) for dim, names in _LONG_COLUMNS.items()}
     model_col = _column(header, ("model",))
@@ -159,7 +166,7 @@ def _parse_token_table(tier: str, header: List[str], rows: List[List[str]], resu
             result.issue(f"unrecognized model cell {cell!r} in {tier} table")
             continue
         model_id, note = match.group("id"), match.group("note")
-        threshold = LONG_CONTEXT_THRESHOLD
+        threshold = default_threshold
         if note:
             found = _THRESHOLD_NOTE.search(note)
             if not found:
@@ -180,7 +187,9 @@ def _parse_token_table(tier: str, header: List[str], rows: List[List[str]], resu
         result.add(_model(model_id, prices))
 
 
-def _parse_modality_table(tier: str, header: List[str], rows: List[List[str]], result: SourceResult) -> None:
+def _parse_modality_table(
+    tier: str, header: List[str], rows: List[List[str]], result: SourceResult, *, audio_understanding: bool
+) -> None:
     model_col = _column(header, ("model",))
     modality_col = _column(header, ("modality",))
     input_col = _column(header, ("input",))
@@ -217,20 +226,39 @@ def _parse_modality_table(tier: str, header: List[str], rows: List[List[str]], r
             if dimension is not None and value is not None:
                 entry[dimension] = value
     for model_id, model_rates in rates.items():
+        if audio_understanding:
+            if tier != "standard" or set(model_rates) != {"input_audio", "cached_input_audio"}:
+                result.issue("unexpected audio understanding rates", model_id)
+                continue
+            # Supplement the base price instead of emitting an overlapping set.
+            for i, model in enumerate(result.models):
+                if model.id != model_id:
+                    continue
+                base = next((p for p in model.prices if not p.conditions and not p.min_input_tokens), None)
+                if base and not model_rates.keys() & base.rates.keys():
+                    combined = replace(base, rates={**base.rates, **model_rates})
+                    result.models[i] = replace(model, prices=tuple(combined if p is base else p for p in model.prices))
+                    break
+            else:
+                result.issue("audio input rates without an unambiguous standard price", model_id)
+            continue
         if model_rates:
             result.add(_model(model_id, [price_set(model_rates, service_tier=tier)]))
 
 
 def parse(text: str) -> SourceResult:
     result = SourceResult()
+    threshold = LONG_CONTEXT_THRESHOLD
+    if "up to 272,000 input tokens" in text and "Above 272,000 input tokens" in text:
+        threshold = 272_001
     for section, tier, header, rows in _split_tables(text):
         if any(section.startswith(skipped) for skipped in _SKIPPED_SECTIONS):
             continue
         lowered = [h.lower() for h in header]
         if "modality" in lowered and "model" in lowered:
-            _parse_modality_table(tier, header, rows, result)
+            _parse_modality_table(tier, header, rows, result, audio_understanding=section == "audio understanding")
         elif "model" in lowered and ("input" in lowered or "short context input" in lowered):
-            _parse_token_table(tier, header, rows, result)
+            _parse_token_table(tier, header, rows, result, threshold)
     if not result.models:
         result.issue("no priced models found; the page layout may have changed")
     return result

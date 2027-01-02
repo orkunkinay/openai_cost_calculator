@@ -108,6 +108,8 @@ def parse_claude(lines: list[str], source: str, state: dict[str, Any]) -> tuple[
         if not isinstance(session, str):
             continue
         kind = rec.get("type")
+        if kind == "custom-title" and isinstance(rec.get("customTitle"), str):
+            state["session_name"] = rec["customTitle"]
         if kind == "api-request" and isinstance(rec.get("id"), str):
             params = rec.get("params") if isinstance(rec.get("params"), dict) else {}
             seen.append(RequestSeen(rec["id"], session, parse_ts(rec.get("timestamp")), str(params.get("model") or "")))
@@ -185,11 +187,15 @@ def parse_codex(lines: list[str], source: str, state: dict[str, Any]) -> tuple[l
             continue
         if not isinstance(rec, dict):
             continue
-        payload = rec.get("payload") if isinstance(rec.get("payload"), dict) else {}
+        payload = rec.get("payload")
+        if not isinstance(payload, dict):
+            continue
         kind = rec.get("type")
         if kind == "session_meta":
             state["session"] = payload.get("session_id") or payload.get("id")
             state["thread"] = payload.get("id")
+            state["thread_source"] = payload.get("thread_source")
+            state["session_name"] = payload.get("thread_name") or payload.get("session_name")
             state["cwd"] = payload.get("cwd")
             state["provider"] = payload.get("model_provider") or "openai"
             if payload.get("thread_source") == "subagent" or payload.get("parent_thread_id"):

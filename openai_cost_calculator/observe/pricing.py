@@ -15,13 +15,23 @@ from decimal import Decimal
 from typing import Any, Mapping, Optional
 
 from openai_cost_calculator import calculate_cost
+from openai_cost_calculator.catalog import PricingCatalog
 
 from .events import UsageEvent
 
 _ALIASES = re.compile(r"\[[^\]]*\]$")
 
 
-def _call(provider: str, model: str, e: UsageEvent, *, cached: bool, overrides: Optional[Mapping[str, str]], source: Optional[str]):
+def _call(
+    provider: str,
+    model: str,
+    e: UsageEvent,
+    *,
+    catalog: Optional[PricingCatalog],
+    cached: bool,
+    overrides: Optional[Mapping[str, str]],
+    source: Optional[str],
+):
     kw: dict[str, Any] = {}
     if cached:
         kw.update(
@@ -35,20 +45,44 @@ def _call(provider: str, model: str, e: UsageEvent, *, cached: bool, overrides: 
     if overrides:
         kw.update(rate_overrides=dict(overrides), rate_source=source)
     tier = e.tier if e.tier in ("priority", "flex", "batch") else None
-    return calculate_cost(provider, model, output_tokens=e.output, service_tier=tier, at=datetime.fromtimestamp(e.ts, timezone.utc) if e.ts else None, **kw)
+    return calculate_cost(
+        provider,
+        model,
+        catalog=catalog,
+        output_tokens=e.output,
+        service_tier=tier,
+        at=datetime.fromtimestamp(e.ts, timezone.utc) if e.ts else None,
+        **kw,
+    )
 
 
-def price_event(e: UsageEvent, overrides: Optional[Mapping[str, str]] = None, override_source: Optional[str] = None) -> dict[str, Any]:
+def price_event(
+    e: UsageEvent,
+    overrides: Optional[Mapping[str, str]] = None,
+    override_source: Optional[str] = None,
+    *,
+    catalog: Optional[PricingCatalog] = None,
+) -> dict[str, Any]:
     """Return storable pricing fields: cost, status, savings and provenance JSON."""
     model = _ALIASES.sub("", e.model)
     try:
-        cost = _call(e.provider, model, e, cached=True, overrides=overrides, source=override_source)
+        cost = _call(e.provider, model, e, catalog=catalog, cached=True, overrides=overrides, source=override_source)
     except Exception as exc:  # unknown model/provider, unsupported dimension, ...
-        return {"cost": None, "status": "unpriced", "savings": None, "rate": json.dumps({"error": f"{type(exc).__name__}: {exc}"[:300]})}
+        return {
+            "cost": None,
+            "status": "unpriced",
+            "savings": None,
+            "rate": json.dumps({"error": f"{type(exc).__name__}: {exc}"[:300]}),
+        }
     savings: Optional[Decimal] = None
     if e.cache_read or e.cache_write_5m or e.cache_write_1h:
         try:
-            savings = _call(e.provider, model, e, cached=False, overrides=overrides, source=override_source).total - cost.total
+            savings = (
+                _call(
+                    e.provider, model, e, catalog=catalog, cached=False, overrides=overrides, source=override_source
+                ).total
+                - cost.total
+            )
         except Exception:
             savings = None
     rate = {
